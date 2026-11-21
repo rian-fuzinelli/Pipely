@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  dotnet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore Pipely.slnx
+
+      - name: Format check
+        run: dotnet format Pipely.slnx --verify-no-changes --no-restore
+
+      - name: Build (analyzers, warnings as errors)
+        run: dotnet build Pipely.slnx --no-restore -c Release
+
+      - name: Test
+        run: dotnet test Pipely.slnx --no-build --configuration Release
+
+      - name: Migrations are in sync with the model
+        run: |
+          dotnet tool restore
+          dotnet ef migrations has-pending-model-changes -p src/Pipely.Infrastructure -s src/Pipely.Infrastructure --no-build --configuration Release
