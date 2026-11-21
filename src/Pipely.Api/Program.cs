@@ -2,6 +2,7 @@ using Pipely.Api.Features.Auth;
 using Pipely.Api.Features.Credentials;
 using Pipely.Api.Features.Executions;
 using Pipely.Api.Features.Flows;
+using Pipely.Api.Features.Nodes;
 using Pipely.Api.Features.Users;
 using Pipely.Infrastructure;
 using Pipely.Infrastructure.Identity;
@@ -26,6 +27,9 @@ builder.Services.AddSignalR().AddJsonProtocol(o =>
     o.PayloadSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter()));
 builder.Services.AddHostedService<ExecutionEventRelay>();
 builder.Services.AddPipelyCredentials(builder.Configuration);
+var nodeRegistry = new Pipely.Engine.NodeRegistry();
+nodeRegistry.RegisterAssembly(typeof(Pipely.Nodes.NodesSetup).Assembly);
+builder.Services.AddSingleton(nodeRegistry);
 builder.Services.AddHealthChecks().AddDbContextCheck<Pipely.Infrastructure.Persistence.PipelyDbContext>("sqlite");
 
 var app = builder.Build();
@@ -45,7 +49,8 @@ app.MapGroup("/api/v1")
     .MapUsers()
     .MapFlows()
     .MapExecutions()
-    .MapCredentials();
+    .MapCredentials()
+    .MapNodeCatalog();
 
 app.MapHub<ExecutionHub>(ExecutionHub.Path);
 
