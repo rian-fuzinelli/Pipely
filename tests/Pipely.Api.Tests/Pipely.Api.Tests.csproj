@@ -9,9 +9,13 @@
     <PackageReference Include="xunit.runner.visualstudio" />
     <PackageReference Include="coverlet.collector" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" />
+    <PackageReference Include="Testcontainers.RabbitMq" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Pipely.Api/Pipely.Api.csproj" />
+    <!-- Aliased: both hosts define a global Program class. -->
+    <ProjectReference Include="../../src/Pipely.Worker/Pipely.Worker.csproj" Aliases="worker" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

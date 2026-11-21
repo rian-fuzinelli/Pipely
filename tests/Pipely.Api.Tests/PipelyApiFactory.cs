@@ -5,16 +5,26 @@ using Pipely.Domain.Users;
 
 namespace Pipely.Api.Tests;
 
-/// <summary>Boots the real API against a throwaway SQLite file.</summary>
-public sealed class PipelyApiFactory : WebApplicationFactory<Program>
+/// <summary>
+/// Boots the real API against a throwaway SQLite file. Without a broker it points at a closed port,
+/// so anything that needs RabbitMQ fails fast (503) instead of hanging.
+/// </summary>
+public sealed class PipelyApiFactory(string? rabbitConnectionString = null) : WebApplicationFactory<Program>
 {
     private readonly string _dbPath = Path.Combine(Path.GetTempPath(), $"pipely-api-{Guid.NewGuid():N}.db");
 
     public const string AdminEmail = "admin@pipely.test";
     public const string Password = "Passw0rd!";
 
-    protected override void ConfigureWebHost(IWebHostBuilder builder) =>
-        builder.UseSetting("ConnectionStrings:Pipely", $"Data Source={_dbPath};Pooling=False");
+    public string ConnectionString => $"Data Source={_dbPath};Pooling=False;Default Timeout=5";
+
+    public string RabbitConnectionString { get; } = rabbitConnectionString ?? "amqp://guest:guest@127.0.0.1:1";
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.UseSetting("ConnectionStrings:Pipely", ConnectionString);
+        builder.UseSetting("RabbitMq:ConnectionString", RabbitConnectionString);
+    }
 
     public HttpClient NewClient() => CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = true });
 
