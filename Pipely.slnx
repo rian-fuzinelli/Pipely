@@ -1,0 +1,18 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Pipely.Api/Pipely.Api.csproj" />
+    <Project Path="src/Pipely.Application/Pipely.Application.csproj" />
+    <Project Path="src/Pipely.Domain/Pipely.Domain.csproj" />
+    <Project Path="src/Pipely.Engine/Pipely.Engine.csproj" />
+    <Project Path="src/Pipely.Infrastructure/Pipely.Infrastructure.csproj" />
+    <Project Path="src/Pipely.Nodes/Pipely.Nodes.csproj" />
+    <Project Path="src/Pipely.Sdk/Pipely.Sdk.csproj" />
+    <Project Path="src/Pipely.Worker/Pipely.Worker.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Pipely.Api.Tests/Pipely.Api.Tests.csproj" />
+    <Project Path="tests/Pipely.Domain.Tests/Pipely.Domain.Tests.csproj" />
+    <Project Path="tests/Pipely.Engine.Tests/Pipely.Engine.Tests.csproj" />
+    <Project Path="tests/Pipely.Infrastructure.Tests/Pipely.Infrastructure.Tests.csproj" />
+  </Folder>
+</Solution>
