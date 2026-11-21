@@ -6,3 +6,4 @@ data/
 .git/
 node_modules/
 *.db
+watch/
