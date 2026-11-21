@@ -5,6 +5,7 @@ using Pipely.Api.Common;
 using Pipely.Application.Abstractions;
 using Pipely.Application.Flows;
 using Pipely.Domain.Flows;
+using Pipely.Engine;
 using Pipely.Infrastructure.Identity;
 
 namespace Pipely.Api.Features.Flows;
@@ -129,14 +130,19 @@ public static class FlowEndpoints
     }
 
     private static async Task<IResult> PublishAsync(
-        Guid id, ClaimsPrincipal me, IPipelyDbContext db, TimeProvider clock, CancellationToken ct)
+        Guid id, ClaimsPrincipal me, IPipelyDbContext db, NodeRegistry registry, TimeProvider clock, CancellationToken ct)
     {
         if (await db.Flows.SingleOrDefaultAsync(f => f.Id == id, ct) is not { } flow)
         {
             return Problems.NotFound();
         }
 
-        var errors = FlowDefinition.Parse(flow.DraftDefinitionJson).Validate(NodeTypes.IsTrigger);
+        var definition = FlowDefinition.Parse(flow.DraftDefinitionJson);
+        var errors = definition.Nodes
+            .Where(n => !registry.Contains(n.Type))
+            .Select(n => new FlowValidationError(n.Id, $"Unknown node type '{n.Type}' (missing plugin?)."))
+            .Concat(definition.Validate(NodeTypes.IsTrigger))
+            .ToList();
         if (errors.Count > 0)
         {
             return Problems.FromFlowValidation(errors);
