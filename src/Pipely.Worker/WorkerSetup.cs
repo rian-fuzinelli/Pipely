@@ -19,16 +19,9 @@ public static class WorkerSetup
 
         services.Configure<FlowRunnerOptions>(configuration.GetSection(FlowRunnerOptions.Section));
         services.Configure<WorkerOptions>(configuration.GetSection(WorkerOptions.Section));
-        services.AddSingleton<ICredentialVault, UnavailableCredentialVault>();
+        services.AddPipelyCredentials(configuration);
         services.AddScoped<FlowRunner>();
         services.AddHostedService<ExecutionConsumer>();
         return services;
-    }
-
-    /// <summary>Placeholder until the encrypted credential vault lands (slice 3).</summary>
-    private sealed class UnavailableCredentialVault : ICredentialVault
-    {
-        public Task<System.Text.Json.Nodes.JsonObject?> GetAsync(Guid credentialId, CancellationToken cancellationToken = default) =>
-            throw new InvalidOperationException("Credentials are not available yet.");
     }
 }

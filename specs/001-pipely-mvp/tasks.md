@@ -3,7 +3,7 @@
 > Memória entre sessões. Ao abrir uma nova sessão, leia este arquivo, a [spec.md](spec.md) e o [plan.md](plan.md), e faça checkout da branch da fatia atual.
 > Legenda: `[ ]` pendente · `[~]` em andamento · `[x]` feita.
 
-**Branch atual:** `feat/execution-engine` (base: `develop`)
+**Branch atual:** `feat/builtin-nodes` (base: `develop`)
 
 > Regras: tarefa ≤ ~1h; build, lint e testes verdes antes do `[x]`; checagem de KISS/YAGNI/DRY/SoC; **1 tarefa = 1 commit** (conventional commit, em inglês). Cada fatia termina com o fechamento: CI verde → push → rascunho de PR → pausa para aprovação.
 
@@ -39,7 +39,7 @@
 - [x] Worker `ExecutionConsumer` (prefetch = MaxConcurrency, ack manual) e `OrphanRecoveryService` — pronto quando: teste de integração mata o consumer no meio e a execução é retomada. _Coberto por: recuperação de órfãs ao subir o Worker (teste E2E) + retomada sem repetir nós no FlowRunner; matar o processo no meio de um nó não é testado automaticamente._
 - [x] API: `POST /flows/{id}/run`, listagem e detalhe de execuções (paginação), retry e cancel — pronto quando: teste ponta a ponta API → fila → Worker → `Succeeded`.
 - [x] API: consumidor de `pipely.events` → `ExecutionHub` (SignalR) — pronto quando: teste recebe `ExecutionProgress` pelo hub.
-- [~] Fechamento da fatia.
+- [x] Fechamento da fatia.
 
 ## Fatia 3 — `feat/builtin-nodes`
 

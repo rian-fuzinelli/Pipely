@@ -1,5 +1,5 @@
-using Microsoft.AspNetCore.DataProtection;
 using Pipely.Api.Features.Auth;
+using Pipely.Api.Features.Credentials;
 using Pipely.Api.Features.Executions;
 using Pipely.Api.Features.Flows;
 using Pipely.Api.Features.Users;
@@ -25,10 +25,7 @@ builder.Services.AddPipelyMessaging(builder.Configuration);
 builder.Services.AddSignalR().AddJsonProtocol(o =>
     o.PayloadSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter()));
 builder.Services.AddHostedService<ExecutionEventRelay>();
-// Persist keys so auth cookies (and, later, encrypted credentials) survive container restarts.
-builder.Services.AddDataProtection()
-    .SetApplicationName("Pipely")
-    .PersistKeysToFileSystem(new DirectoryInfo(builder.Configuration["DataProtection:KeysPath"] ?? "data/keys"));
+builder.Services.AddPipelyCredentials(builder.Configuration);
 builder.Services.AddHealthChecks().AddDbContextCheck<Pipely.Infrastructure.Persistence.PipelyDbContext>("sqlite");
 
 var app = builder.Build();
@@ -47,7 +44,8 @@ app.MapGroup("/api/v1")
     .MapAuth()
     .MapUsers()
     .MapFlows()
-    .MapExecutions();
+    .MapExecutions()
+    .MapCredentials();
 
 app.MapHub<ExecutionHub>(ExecutionHub.Path);
 

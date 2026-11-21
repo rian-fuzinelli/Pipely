@@ -1,8 +1,10 @@
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Pipely.Application.Abstractions;
+using Pipely.Infrastructure.Credentials;
 using Pipely.Infrastructure.Messaging;
 using Pipely.Infrastructure.Persistence;
 
@@ -26,6 +28,19 @@ public static class DependencyInjection
         services.AddSingleton<RabbitMqConnection>();
         services.AddSingleton<IExecutionDispatcher, RabbitMqExecutionDispatcher>();
         services.AddSingleton<IExecutionEvents, RabbitMqExecutionEvents>();
+        return services;
+    }
+
+    /// <summary>
+    /// Shared key ring for auth cookies and the credential vault. API and Worker must point at the same directory.
+    /// </summary>
+    public static IServiceCollection AddPipelyCredentials(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddDataProtection()
+            .SetApplicationName("Pipely")
+            .PersistKeysToFileSystem(new DirectoryInfo(configuration["DataProtection:KeysPath"] ?? "data/keys"));
+        services.AddSingleton<CredentialProtector>();
+        services.AddScoped<ICredentialVault, DataProtectionCredentialVault>();
         return services;
     }
 
