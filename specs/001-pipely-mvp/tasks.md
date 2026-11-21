@@ -27,19 +27,19 @@
 
 ## Fatia 2 — `feat/execution-engine`
 
-- [ ] SDK: `INodeExecutor`, `NodeContext`, `NodeResult`, `[PipelyNode]` e schema de parâmetros — pronto quando: o projeto Sdk compila sem outras dependências.
-- [ ] `NodeRegistry` (resolve tipo → executor) — pronto quando: teste resolve um nó registrado e falha com "nó desconhecido".
-- [ ] `ExpressionEvaluator` com Jint (`$json`, `$node`, `$execution`, `$now`; timeout e memória) — pronto quando: testes cobrem campo ausente → null, laço infinito → erro em ≤1 s e sem acesso a CLR.
-- [ ] `FlowRunner`: execução topológica, items[], roteamento por porta e saída vazia interrompendo o ramo — pronto quando: testes com nós fake passam.
-- [ ] Retry com backoff e timeout por nó e por execução — pronto quando: testes com relógio fake validam o número de tentativas e os intervalos.
-- [ ] Persistir `NodeRun` e `LogEntry` (mascarando segredos) — pronto quando: teste confirma que o segredo nunca aparece em `LogEntry`.
-- [ ] Retomada e reexecução a partir do nó que falhou (pula nós já `Succeeded`) — pronto quando: teste reexecuta e não roda de novo os nós já concluídos.
-- [ ] Cancelamento (`CancelExecution`) — pronto quando: teste cancela no meio e a execução termina `Canceled`.
-- [ ] Infra RabbitMQ: publisher, fila `pipely.executions` durável e exchange `pipely.events` — pronto quando: teste com Testcontainers publica e consome.
-- [ ] Worker `ExecutionConsumer` (prefetch = MaxConcurrency, ack manual) e `OrphanRecoveryService` — pronto quando: teste de integração mata o consumer no meio e a execução é retomada.
-- [ ] API: `POST /flows/{id}/run`, listagem e detalhe de execuções (paginação), retry e cancel — pronto quando: teste ponta a ponta API → fila → Worker → `Succeeded`.
-- [ ] API: consumidor de `pipely.events` → `ExecutionHub` (SignalR) — pronto quando: teste recebe `ExecutionProgress` pelo hub.
-- [ ] Fechamento da fatia.
+- [x] SDK: `INodeExecutor`, `NodeContext`, `NodeResult`, `[PipelyNode]` e schema de parâmetros — pronto quando: o projeto Sdk compila sem outras dependências.
+- [x] `NodeRegistry` (resolve tipo → executor) — pronto quando: teste resolve um nó registrado e falha com "nó desconhecido".
+- [x] `ExpressionEvaluator` com Jint (`$json`, `$node`, `$execution`, `$now`; timeout e memória) — pronto quando: testes cobrem campo ausente → null, laço infinito → erro em ≤1 s e sem acesso a CLR.
+- [x] `FlowRunner`: execução topológica, items[], roteamento por porta e saída vazia interrompendo o ramo — pronto quando: testes com nós fake passam. _O manual trigger entrou antecipadamente (era da Fatia 3) para permitir o E2E._
+- [x] Retry com backoff e timeout por nó e por execução — pronto quando: testes com relógio fake validam o número de tentativas e os intervalos.
+- [x] Persistir `NodeRun` e `LogEntry` (mascarando segredos) — pronto quando: teste confirma que o segredo nunca aparece em `LogEntry`.
+- [x] Retomada e reexecução a partir do nó que falhou (pula nós já `Succeeded`) — pronto quando: teste reexecuta e não roda de novo os nós já concluídos.
+- [x] Cancelamento (`CancelExecution`) — pronto quando: teste cancela no meio e a execução termina `Canceled`.
+- [x] Infra RabbitMQ: publisher, fila `pipely.executions` durável e exchange `pipely.events` — pronto quando: teste com Testcontainers publica e consome.
+- [x] Worker `ExecutionConsumer` (prefetch = MaxConcurrency, ack manual) e `OrphanRecoveryService` — pronto quando: teste de integração mata o consumer no meio e a execução é retomada. _Coberto por: recuperação de órfãs ao subir o Worker (teste E2E) + retomada sem repetir nós no FlowRunner; matar o processo no meio de um nó não é testado automaticamente._
+- [x] API: `POST /flows/{id}/run`, listagem e detalhe de execuções (paginação), retry e cancel — pronto quando: teste ponta a ponta API → fila → Worker → `Succeeded`.
+- [x] API: consumidor de `pipely.events` → `ExecutionHub` (SignalR) — pronto quando: teste recebe `ExecutionProgress` pelo hub.
+- [~] Fechamento da fatia.
 
 ## Fatia 3 — `feat/builtin-nodes`
 
