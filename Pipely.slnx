@@ -14,5 +14,6 @@
     <Project Path="tests/Pipely.Domain.Tests/Pipely.Domain.Tests.csproj" />
     <Project Path="tests/Pipely.Engine.Tests/Pipely.Engine.Tests.csproj" />
     <Project Path="tests/Pipely.Infrastructure.Tests/Pipely.Infrastructure.Tests.csproj" />
+    <Project Path="tests/Pipely.Nodes.Tests/Pipely.Nodes.Tests.csproj" />
   </Folder>
 </Solution>
