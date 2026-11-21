@@ -1,6 +1,7 @@
 using Pipely.Application.Abstractions;
 using Pipely.Engine;
 using Pipely.Infrastructure;
+using Pipely.Nodes;
 
 namespace Pipely.Worker;
 
@@ -14,8 +15,9 @@ public static class WorkerSetup
         services.AddPipelyMessaging(configuration);
 
         var registry = new NodeRegistry();
-        registry.RegisterAssembly(typeof(Pipely.Nodes.ManualTrigger).Assembly);
+        registry.RegisterAssembly(typeof(Pipely.Nodes.NodesSetup).Assembly);
         services.AddSingleton(registry);
+        services.AddPipelyBuiltInNodes();
 
         services.Configure<FlowRunnerOptions>(configuration.GetSection(FlowRunnerOptions.Section));
         services.Configure<WorkerOptions>(configuration.GetSection(WorkerOptions.Section));
