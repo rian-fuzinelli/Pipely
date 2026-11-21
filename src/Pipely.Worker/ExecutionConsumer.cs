@@ -4,11 +4,11 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Pipely.Application.Abstractions;
 using Pipely.Application.Executions;
-using ExecutionStatus = Pipely.Domain.Executions.ExecutionStatus;
 using Pipely.Engine;
 using Pipely.Infrastructure.Messaging;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
+using ExecutionStatus = Pipely.Domain.Executions.ExecutionStatus;
 
 namespace Pipely.Worker;
 
