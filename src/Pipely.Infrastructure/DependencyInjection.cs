@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Pipely.Application.Abstractions;
+using Pipely.Infrastructure.Messaging;
 using Pipely.Infrastructure.Persistence;
 
 namespace Pipely.Infrastructure;
@@ -16,6 +17,15 @@ public static class DependencyInjection
 
         services.AddDbContext<PipelyDbContext>(o => o.UseSqlite(connectionString));
         services.AddScoped<IPipelyDbContext>(sp => sp.GetRequiredService<PipelyDbContext>());
+        return services;
+    }
+
+    public static IServiceCollection AddPipelyMessaging(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.Configure<RabbitMqOptions>(configuration.GetSection(RabbitMqOptions.Section));
+        services.AddSingleton<RabbitMqConnection>();
+        services.AddSingleton<IExecutionDispatcher, RabbitMqExecutionDispatcher>();
+        services.AddSingleton<IExecutionEvents, RabbitMqExecutionEvents>();
         return services;
     }
 
