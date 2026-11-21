@@ -3,7 +3,7 @@
 > Memória entre sessões. Ao abrir uma nova sessão, leia este arquivo, a [spec.md](spec.md) e o [plan.md](plan.md), e faça checkout da branch da fatia atual.
 > Legenda: `[ ]` pendente · `[~]` em andamento · `[x]` feita.
 
-**Branch atual:** `feat/foundation` (base: `develop`)
+**Branch atual:** `feat/execution-engine` (base: `develop`)
 
 > Regras: tarefa ≤ ~1h; build, lint e testes verdes antes do `[x]`; checagem de KISS/YAGNI/DRY/SoC; **1 tarefa = 1 commit** (conventional commit, em inglês). Cada fatia termina com o fechamento: CI verde → push → rascunho de PR → pausa para aprovação.
 
@@ -23,7 +23,7 @@
 - [x] Endpoints de fluxos (CRUD, publicar → `FlowVersion` imutável, ativar) — pronto quando: publicar um fluxo inválido → 400 ProblemDetails; editar não altera versões já publicadas.
 - [x] Serilog, ProblemDetails global e `/health` — pronto quando: `/health` responde 200 com SQLite OK.
 - [x] `docker-compose.yml` (api e rabbitmq) com Dockerfile da API e usuário não-root — pronto quando: `docker compose up` sobe e `/health` responde 200.
-- [~] Fechamento da fatia (CI no GitHub Actions: build + test, push, PR, pausa).
+- [x] Fechamento da fatia (CI no GitHub Actions: build + test, push, PR, pausa).
 
 ## Fatia 2 — `feat/execution-engine`
 
