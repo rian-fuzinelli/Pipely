@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Pipely.Domain.Credentials;
 using Pipely.Domain.Executions;
 using Pipely.Domain.Flows;
+using Pipely.Domain.Settings;
 
 namespace Pipely.Application.Abstractions;
 
@@ -14,6 +15,7 @@ public interface IPipelyDbContext
     DbSet<Execution> Executions { get; }
     DbSet<NodeRun> NodeRuns { get; }
     DbSet<LogEntry> LogEntries { get; }
+    DbSet<AppSetting> Settings { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

@@ -38,6 +38,7 @@ public static class WorkerSetup
         services.Configure<FolderWatchOptions>(configuration.GetSection(FolderWatchOptions.Section));
         services.AddSingleton<FolderWatcher>();
         services.AddHostedService(sp => sp.GetRequiredService<FolderWatcher>());
+        services.AddHostedService<RetentionJob>();
         return services;
     }
 }

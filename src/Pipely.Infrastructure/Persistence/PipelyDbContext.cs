@@ -6,6 +6,7 @@ using Pipely.Application.Abstractions;
 using Pipely.Domain.Credentials;
 using Pipely.Domain.Executions;
 using Pipely.Domain.Flows;
+using Pipely.Domain.Settings;
 
 namespace Pipely.Infrastructure.Persistence;
 
@@ -18,6 +19,7 @@ public sealed class PipelyDbContext(DbContextOptions<PipelyDbContext> options)
     public DbSet<Execution> Executions => Set<Execution>();
     public DbSet<NodeRun> NodeRuns => Set<NodeRun>();
     public DbSet<LogEntry> LogEntries => Set<LogEntry>();
+    public DbSet<AppSetting> Settings => Set<AppSetting>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {

@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Pipely.Domain.Credentials;
 using Pipely.Domain.Executions;
 using Pipely.Domain.Flows;
+using Pipely.Domain.Settings;
 
 namespace Pipely.Infrastructure.Persistence;
 
@@ -53,6 +54,7 @@ internal sealed class ExecutionConfiguration : IEntityTypeConfiguration<Executio
         b.HasOne<Execution>().WithMany().HasForeignKey(e => e.ParentExecutionId).OnDelete(DeleteBehavior.SetNull);
         b.HasIndex(e => new { e.FlowId, e.QueuedAt });
         b.HasIndex(e => new { e.Status, e.QueuedAt });
+        b.HasIndex(e => e.FinishedAt);
     }
 }
 
@@ -76,5 +78,15 @@ internal sealed class LogEntryConfiguration : IEntityTypeConfiguration<LogEntry>
         b.Property(l => l.Message).IsRequired();
         b.HasOne<Execution>().WithMany().HasForeignKey(l => l.ExecutionId).OnDelete(DeleteBehavior.Cascade);
         b.HasIndex(l => new { l.ExecutionId, l.Timestamp });
+    }
+}
+
+internal sealed class AppSettingConfiguration : IEntityTypeConfiguration<AppSetting>
+{
+    public void Configure(EntityTypeBuilder<AppSetting> b)
+    {
+        b.HasKey(s => s.Key);
+        b.Property(s => s.Key).HasMaxLength(100);
+        b.Property(s => s.Value).IsRequired();
     }
 }
