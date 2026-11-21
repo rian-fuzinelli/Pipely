@@ -35,6 +35,9 @@ public static class WorkerSetup
         services.AddQuartzHostedService(o => o.WaitForJobsToComplete = true);
         services.AddSingleton<CronSync>();
         services.AddHostedService(sp => sp.GetRequiredService<CronSync>());
+        services.Configure<FolderWatchOptions>(configuration.GetSection(FolderWatchOptions.Section));
+        services.AddSingleton<FolderWatcher>();
+        services.AddHostedService(sp => sp.GetRequiredService<FolderWatcher>());
         return services;
     }
 }
