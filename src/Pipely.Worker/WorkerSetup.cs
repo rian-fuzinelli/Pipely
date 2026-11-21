@@ -1,6 +1,7 @@
 using Pipely.Application.Abstractions;
 using Pipely.Engine;
 using Pipely.Infrastructure;
+using Pipely.Nodes;
 
 namespace Pipely.Worker;
 
@@ -14,21 +15,15 @@ public static class WorkerSetup
         services.AddPipelyMessaging(configuration);
 
         var registry = new NodeRegistry();
-        registry.RegisterAssembly(typeof(Pipely.Nodes.ManualTrigger).Assembly);
+        registry.RegisterAssembly(typeof(Pipely.Nodes.NodesSetup).Assembly);
         services.AddSingleton(registry);
+        services.AddPipelyBuiltInNodes();
 
         services.Configure<FlowRunnerOptions>(configuration.GetSection(FlowRunnerOptions.Section));
         services.Configure<WorkerOptions>(configuration.GetSection(WorkerOptions.Section));
-        services.AddSingleton<ICredentialVault, UnavailableCredentialVault>();
+        services.AddPipelyCredentials(configuration);
         services.AddScoped<FlowRunner>();
         services.AddHostedService<ExecutionConsumer>();
         return services;
-    }
-
-    /// <summary>Placeholder until the encrypted credential vault lands (slice 3).</summary>
-    private sealed class UnavailableCredentialVault : ICredentialVault
-    {
-        public Task<System.Text.Json.Nodes.JsonObject?> GetAsync(Guid credentialId, CancellationToken cancellationToken = default) =>
-            throw new InvalidOperationException("Credentials are not available yet.");
     }
 }

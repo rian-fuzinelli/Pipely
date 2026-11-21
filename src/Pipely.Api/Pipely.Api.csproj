@@ -2,6 +2,8 @@
   <ItemGroup>
     <ProjectReference Include="../Pipely.Application/Pipely.Application.csproj" />
     <ProjectReference Include="../Pipely.Infrastructure/Pipely.Infrastructure.csproj" />
+    <ProjectReference Include="../Pipely.Engine/Pipely.Engine.csproj" />
+    <ProjectReference Include="../Pipely.Nodes/Pipely.Nodes.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Serilog.AspNetCore" />
