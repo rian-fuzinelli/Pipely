@@ -20,6 +20,7 @@ dotnet_diagnostic.CA1062.severity = none
 # Test method names use underscores (Method_Scenario_Expected).
 dotnet_diagnostic.CA1707.severity = none
 dotnet_diagnostic.CA2007.severity = none
+dotnet_diagnostic.CA1861.severity = none
 
 [*.{json,yml,yaml,xml,csproj,props,slnx}]
 indent_size = 2
