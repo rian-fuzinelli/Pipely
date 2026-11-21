@@ -17,9 +17,18 @@ public sealed class Execution
     /// <summary>Set when this execution retries a failed one from its failing node.</summary>
     public Guid? ParentExecutionId { get; private set; }
 
+    /// <summary>JSON array of items handed to the trigger node (file event, webhook body...). Stored so a lost message can be replayed.</summary>
+    public string TriggerDataJson { get; private set; } = "[]";
+
     public bool IsFinished => Status is ExecutionStatus.Succeeded or ExecutionStatus.Failed or ExecutionStatus.Canceled;
 
-    public static Execution Queue(Guid flowId, Guid flowVersionId, TriggerKind trigger, DateTimeOffset now, Guid? parentExecutionId = null) =>
+    public static Execution Queue(
+        Guid flowId,
+        Guid flowVersionId,
+        TriggerKind trigger,
+        DateTimeOffset now,
+        Guid? parentExecutionId = null,
+        string triggerDataJson = "[]") =>
         new()
         {
             Id = Guid.CreateVersion7(),
@@ -29,6 +38,7 @@ public sealed class Execution
             Status = ExecutionStatus.Queued,
             QueuedAt = now,
             ParentExecutionId = parentExecutionId,
+            TriggerDataJson = triggerDataJson,
         };
 
     public void Start(DateTimeOffset now)

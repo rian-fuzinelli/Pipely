@@ -15,6 +15,8 @@ dotnet_sort_system_directives_first = true
 dotnet_diagnostic.CA1848.severity = none
 # Domain types are not a public library surface.
 dotnet_diagnostic.CA1062.severity = none
+# Read-only interfaces on private helpers are intentional; the micro-optimization is not worth it.
+dotnet_diagnostic.CA1859.severity = none
 
 [tests/**.cs]
 # Test method names use underscores (Method_Scenario_Expected).
