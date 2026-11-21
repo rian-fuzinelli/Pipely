@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk.Worker">
+  <PropertyGroup>
+    <UserSecretsId>pipely-worker</UserSecretsId>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Pipely.Application/Pipely.Application.csproj" />
+    <ProjectReference Include="../Pipely.Infrastructure/Pipely.Infrastructure.csproj" />
+    <ProjectReference Include="../Pipely.Engine/Pipely.Engine.csproj" />
+    <ProjectReference Include="../Pipely.Nodes/Pipely.Nodes.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+  </ItemGroup>
+</Project>

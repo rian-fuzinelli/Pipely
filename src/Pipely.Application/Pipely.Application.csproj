@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Pipely.Domain/Pipely.Domain.csproj" />
+  </ItemGroup>
+</Project>
