@@ -58,5 +58,26 @@ public sealed class NodeCatalogTests : IDisposable
         Assert.Contains("plugin.gone", problem.GetProperty("errors").GetProperty("p")[0].GetString(), StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task Publish_WithInvalidCron_Returns400OnTheTrigger()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        using var editor = await _factory.UserAsync(Role.Editor);
+        var created = await editor.PostAsJsonAsync("/api/v1/flows", new { name = "cron" }, ct);
+        var id = (await created.Content.ReadFromJsonAsync<JsonElement>(ct)).GetProperty("id").GetGuid();
+        var definition = new
+        {
+            nodes = new[] { new { id = "c", type = "trigger.cron", name = "C", typeVersion = 1, position = new { x = 0, y = 0 }, parameters = new { cron = "every day" } } },
+            edges = Array.Empty<object>(),
+        };
+        await editor.PutAsJsonAsync($"/api/v1/flows/{id}", new { name = "cron", definition }, ct);
+
+        var response = await editor.PostAsync($"/api/v1/flows/{id}/publish", null, ct);
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>(ct);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.True(problem.GetProperty("errors").TryGetProperty("c", out _));
+    }
+
     public void Dispose() => _factory.Dispose();
 }

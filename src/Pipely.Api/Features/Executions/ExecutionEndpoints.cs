@@ -21,7 +21,7 @@ public sealed record NodeRunDto(
 
 public sealed record ExecutionDetail(ExecutionSummary Execution, IReadOnlyList<NodeRunDto> NodeRuns);
 
-public sealed record LogEntryDto(long Id, string? NodeId, Domain.Executions.LogLevel Level, string Message, DateTimeOffset Timestamp);
+public sealed record LogEntryDto(long Id, string? NodeId, Domain.Executions.LogSeverity Level, string Message, DateTimeOffset Timestamp);
 
 public sealed record Page<T>(IReadOnlyList<T> Items, int Total, int PageNumber, int PageSize);
 
@@ -44,8 +44,7 @@ public static class ExecutionEndpoints
         return api;
     }
 
-    private static async Task<IResult> RunAsync(
-        Guid id, RunFlow? body, IPipelyDbContext db, IExecutionDispatcher dispatcher, TimeProvider clock, ILoggerFactory logs, CancellationToken ct)
+    private static async Task<IResult> RunAsync(Guid id, RunFlow? body, IPipelyDbContext db, ExecutionStarter starter, CancellationToken ct)
     {
         if (await db.Flows.AsNoTracking().SingleOrDefaultAsync(f => f.Id == id, ct) is not { } flow)
         {
@@ -63,12 +62,10 @@ public static class ExecutionEndpoints
             return Problems.Validation("items", "Every item must be a JSON object.");
         }
 
-        var execution = Execution.Queue(flow.Id, versionId, TriggerKind.Manual, clock.GetUtcNow(), triggerDataJson: items.ToJsonString());
-        return await EnqueueAsync(execution, db, dispatcher, clock, logs, ct);
+        return ToResult(await starter.StartAsync(flow.Id, versionId, TriggerKind.Manual, [.. items.Cast<JsonObject>()], cancellationToken: ct));
     }
 
-    private static async Task<IResult> RetryAsync(
-        Guid id, IPipelyDbContext db, IExecutionDispatcher dispatcher, TimeProvider clock, ILoggerFactory logs, CancellationToken ct)
+    private static async Task<IResult> RetryAsync(Guid id, IPipelyDbContext db, ExecutionStarter starter, CancellationToken ct)
     {
         if (await db.Executions.AsNoTracking().SingleOrDefaultAsync(e => e.Id == id, ct) is not { } failed)
         {
@@ -81,30 +78,17 @@ public static class ExecutionEndpoints
         }
 
         // Same version and trigger data; the runner reuses the parent's succeeded nodes and resumes at the failure.
-        var retry = Execution.Queue(failed.FlowId, failed.FlowVersionId, failed.Trigger, clock.GetUtcNow(), failed.Id, failed.TriggerDataJson);
-        return await EnqueueAsync(retry, db, dispatcher, clock, logs, ct);
+        var items = JsonNode.Parse(failed.TriggerDataJson)!.AsArray().OfType<JsonObject>().ToList();
+        return ToResult(await starter.StartAsync(failed.FlowId, failed.FlowVersionId, failed.Trigger, items, parentExecutionId: failed.Id, cancellationToken: ct));
     }
 
-    private static async Task<IResult> EnqueueAsync(
-        Execution execution, IPipelyDbContext db, IExecutionDispatcher dispatcher, TimeProvider clock, ILoggerFactory logs, CancellationToken ct)
+    /// <summary>Shared by every endpoint that starts executions, including the webhook trigger.</summary>
+    internal static IResult ToResult(StartResult result) => result.Outcome switch
     {
-        db.Executions.Add(execution);
-        await db.SaveChangesAsync(ct);
-
-        try
-        {
-            await dispatcher.EnqueueAsync(new ExecutionRequested(execution.Id), ct);
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            logs.CreateLogger(typeof(ExecutionEndpoints)).LogWarning(ex, "Could not enqueue execution {ExecutionId}", execution.Id);
-            execution.Fail("The execution queue is unavailable.", clock.GetUtcNow());
-            await db.SaveChangesAsync(CancellationToken.None);
-            return Results.Problem(statusCode: StatusCodes.Status503ServiceUnavailable, title: "Execution queue unavailable.");
-        }
-
-        return Results.Accepted($"/api/v1/executions/{execution.Id}", ToSummary(execution));
-    }
+        StartOutcome.Queued => Results.Accepted($"/api/v1/executions/{result.Execution!.Id}", ToSummary(result.Execution)),
+        StartOutcome.QueueUnavailable => Results.Problem(statusCode: StatusCodes.Status503ServiceUnavailable, title: "Execution queue unavailable."),
+        _ => Problems.Conflict("A previous execution of this flow is still running."),
+    };
 
     private static async Task<IResult> CancelAsync(
         Guid id, IPipelyDbContext db, IExecutionDispatcher dispatcher, TimeProvider clock, CancellationToken ct)

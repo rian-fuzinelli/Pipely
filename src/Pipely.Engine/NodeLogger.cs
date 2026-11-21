@@ -12,13 +12,13 @@ internal sealed class NodeLogger(Guid executionId, string? nodeId, SecretMask ma
 
     public IReadOnlyList<LogEntry> Entries => _entries;
 
-    public void LogInfo(string message) => Add(LogLevel.Information, message);
+    public void LogInfo(string message) => Add(LogSeverity.Information, message);
 
-    public void LogWarning(string message) => Add(LogLevel.Warning, message);
+    public void LogWarning(string message) => Add(LogSeverity.Warning, message);
 
-    public void LogError(string message) => Add(LogLevel.Error, message);
+    public void LogError(string message) => Add(LogSeverity.Error, message);
 
-    private void Add(LogLevel level, string message) =>
+    private void Add(LogSeverity level, string message) =>
         _entries.Add(LogEntry.Create(executionId, nodeId, level, mask.Apply(message), clock.GetUtcNow()));
 }
 

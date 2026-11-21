@@ -23,6 +23,7 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddPipelyPersistence(builder.Configuration);
 builder.Services.AddPipelyIdentity();
 builder.Services.AddPipelyMessaging(builder.Configuration);
+builder.Services.AddScoped<Pipely.Application.Executions.ExecutionStarter>();
 builder.Services.AddSignalR().AddJsonProtocol(o =>
     o.PayloadSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter()));
 builder.Services.AddHostedService<ExecutionEventRelay>();
