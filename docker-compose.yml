@@ -1,5 +1,10 @@
 name: pipely
 
+x-pipely-env: &pipely-env
+  ConnectionStrings__Pipely: "Data Source=/app/data/pipely.db;Default Timeout=5"
+  DataProtection__KeysPath: /app/data/keys
+  RabbitMq__ConnectionString: "amqp://${RABBITMQ_USER:-pipely}:${RABBITMQ_PASSWORD:-pipely}@rabbitmq:5672"
+
 services:
   api:
     build:
@@ -7,14 +12,28 @@ services:
       dockerfile: src/Pipely.Api/Dockerfile
     ports:
       - "8080:8080"
-    environment:
-      ConnectionStrings__Pipely: "Data Source=/app/data/pipely.db;Default Timeout=5"
-      DataProtection__KeysPath: /app/data/keys
+    environment: *pipely-env
     volumes:
       - pipely-data:/app/data
     depends_on:
       rabbitmq:
         condition: service_healthy
+
+  worker:
+    build:
+      context: .
+      dockerfile: src/Pipely.Worker/Dockerfile
+    environment: *pipely-env
+    volumes:
+      # Same volume as the API: shared SQLite file and Data Protection keys.
+      - pipely-data:/app/data
+      # Folders that folder triggers watch and file nodes read/write. Point it at a host folder you choose.
+      - ${PIPELY_WATCH_DIR:-./watch}:/watch
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      api:
+        condition: service_started
 
   rabbitmq:
     image: rabbitmq:4-management
