@@ -1,4 +1,5 @@
 using Pipely.Nodes.Logic;
+using Pipely.Nodes.Triggers;
 using static Pipely.Nodes.Tests.NodeHarness;
 
 namespace Pipely.Nodes.Tests;
