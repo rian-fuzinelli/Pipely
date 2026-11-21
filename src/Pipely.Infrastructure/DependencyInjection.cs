@@ -1,0 +1,40 @@
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Pipely.Application.Abstractions;
+using Pipely.Infrastructure.Persistence;
+
+namespace Pipely.Infrastructure;
+
+public static class DependencyInjection
+{
+    public static IServiceCollection AddPipelyPersistence(this IServiceCollection services, IConfiguration configuration)
+    {
+        var connectionString = configuration.GetConnectionString("Pipely")
+            ?? throw new InvalidOperationException("Connection string 'Pipely' is not configured.");
+
+        services.AddDbContext<PipelyDbContext>(o => o.UseSqlite(connectionString));
+        services.AddScoped<IPipelyDbContext>(sp => sp.GetRequiredService<PipelyDbContext>());
+        return services;
+    }
+
+    /// <summary>
+    /// Applies migrations and switches SQLite to WAL so the API and the Worker can share the file.
+    /// </summary>
+    public static async Task MigratePipelyDatabaseAsync(this IServiceProvider services, CancellationToken ct = default)
+    {
+        await using var scope = services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<PipelyDbContext>();
+
+        var dataSource = new SqliteConnectionStringBuilder(db.Database.GetConnectionString()).DataSource;
+        var directory = Path.GetDirectoryName(Path.GetFullPath(dataSource));
+        if (!string.IsNullOrEmpty(directory))
+        {
+            Directory.CreateDirectory(directory);
+        }
+
+        await db.Database.MigrateAsync(ct);
+        await db.Database.ExecuteSqlRawAsync("PRAGMA journal_mode=WAL;", ct);
+    }
+}

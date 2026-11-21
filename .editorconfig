@@ -23,3 +23,6 @@ dotnet_diagnostic.CA2007.severity = none
 
 [*.{json,yml,yaml,xml,csproj,props,slnx}]
 indent_size = 2
+
+[src/**/Migrations/*.cs]
+generated_code = true
