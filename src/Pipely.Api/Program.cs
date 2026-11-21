@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.DataProtection;
 using Pipely.Api.Features.Auth;
 using Pipely.Api.Features.Flows;
 using Pipely.Api.Features.Users;
@@ -19,6 +20,10 @@ builder.Services.ConfigureHttpJsonOptions(o =>
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddPipelyPersistence(builder.Configuration);
 builder.Services.AddPipelyIdentity();
+// Persist keys so auth cookies (and, later, encrypted credentials) survive container restarts.
+builder.Services.AddDataProtection()
+    .SetApplicationName("Pipely")
+    .PersistKeysToFileSystem(new DirectoryInfo(builder.Configuration["DataProtection:KeysPath"] ?? "data/keys"));
 builder.Services.AddHealthChecks().AddDbContextCheck<Pipely.Infrastructure.Persistence.PipelyDbContext>("sqlite");
 
 var app = builder.Build();
