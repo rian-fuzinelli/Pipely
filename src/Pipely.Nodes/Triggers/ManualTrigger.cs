@@ -1,6 +1,6 @@
 using Pipely.Sdk;
 
-namespace Pipely.Nodes;
+namespace Pipely.Nodes.Triggers;
 
 /// <summary>Starts a flow from the "Run" button or the API; passes the request items through.</summary>
 [PipelyNode("trigger.manual", Name = "Manual", Category = "Triggers", Icon = "play", Description = "Run the flow on demand.")]

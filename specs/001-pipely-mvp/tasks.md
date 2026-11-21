@@ -3,7 +3,7 @@
 > Memória entre sessões. Ao abrir uma nova sessão, leia este arquivo, a [spec.md](spec.md) e o [plan.md](plan.md), e faça checkout da branch da fatia atual.
 > Legenda: `[ ]` pendente · `[~]` em andamento · `[x]` feita.
 
-**Branch atual:** `feat/execution-engine` (base: `develop`)
+**Branch atual:** `feat/builtin-nodes` (base: `develop`)
 
 > Regras: tarefa ≤ ~1h; build, lint e testes verdes antes do `[x]`; checagem de KISS/YAGNI/DRY/SoC; **1 tarefa = 1 commit** (conventional commit, em inglês). Cada fatia termina com o fechamento: CI verde → push → rascunho de PR → pausa para aprovação.
 
@@ -39,20 +39,20 @@
 - [x] Worker `ExecutionConsumer` (prefetch = MaxConcurrency, ack manual) e `OrphanRecoveryService` — pronto quando: teste de integração mata o consumer no meio e a execução é retomada. _Coberto por: recuperação de órfãs ao subir o Worker (teste E2E) + retomada sem repetir nós no FlowRunner; matar o processo no meio de um nó não é testado automaticamente._
 - [x] API: `POST /flows/{id}/run`, listagem e detalhe de execuções (paginação), retry e cancel — pronto quando: teste ponta a ponta API → fila → Worker → `Succeeded`.
 - [x] API: consumidor de `pipely.events` → `ExecutionHub` (SignalR) — pronto quando: teste recebe `ExecutionProgress` pelo hub.
-- [~] Fechamento da fatia.
+- [x] Fechamento da fatia.
 
 ## Fatia 3 — `feat/builtin-nodes`
 
-- [ ] Cofre de credenciais (Data Protection; CRUD sem devolver o valor; 409 se estiver em uso) — pronto quando: testes garantem que GET nunca devolve o segredo e que apagar uma credencial em uso dá 409.
-- [ ] Nós Manual e Set — pronto quando: testes unitários passam.
-- [ ] Nó If (portas true/false) — pronto quando: testes de roteamento passam.
-- [ ] Nó HTTP Request (métodos, headers, body, credencial, limite de 10 MB) — pronto quando: testes com handler fake passam.
-- [ ] Nó Arquivo (ler/escrever/renomear/mover/apagar) — pronto quando: testes em diretório temporário passam.
-- [ ] Nó CSV (ler → items; escrever/anexar) — pronto quando: testes cobrem cabeçalho, delimitador e anexar em arquivo existente.
-- [ ] Nó Script (PowerShell/Bash/Python, stdin = items JSON, stdout → items, timeout, encerramento da árvore de processos, limite de 1 MB) — pronto quando: testes cobrem sucesso, exit≠0, timeout e saída truncada.
-- [ ] Nós Email (SMTP), Webhook de saída, Discord e Slack — pronto quando: testes com fakes validam o payload de cada um.
-- [ ] `GET /api/v1/nodes/catalog` (metadados e schema) — pronto quando: o catálogo lista os 15 nós.
-- [ ] Fechamento da fatia.
+- [x] Cofre de credenciais (Data Protection; CRUD sem devolver o valor; 409 se estiver em uso) — pronto quando: testes garantem que GET nunca devolve o segredo e que apagar uma credencial em uso dá 409.
+- [x] Nós Manual e Set — pronto quando: testes unitários passam.
+- [x] Nó If (portas true/false) — pronto quando: testes de roteamento passam.
+- [x] Nó HTTP Request (métodos, headers, body, credencial, limite de 10 MB) — pronto quando: testes com handler fake passam.
+- [x] Nó Arquivo (ler/escrever/renomear/mover/apagar) — pronto quando: testes em diretório temporário passam.
+- [x] Nó CSV (ler → items; escrever/anexar) — pronto quando: testes cobrem cabeçalho, delimitador e anexar em arquivo existente.
+- [x] Nó Script (PowerShell/Bash/Python, stdin = items JSON, stdout → items, timeout, encerramento da árvore de processos, limite de 1 MB) — pronto quando: testes cobrem sucesso, exit≠0, timeout e saída truncada. _Python é suportado, mas os testes automáticos usam PowerShell (Windows) e Bash (CI Linux)._
+- [x] Nós Email (SMTP), Webhook de saída, Discord e Slack — pronto quando: testes com fakes validam o payload de cada um.
+- [x] `GET /api/v1/nodes/catalog` (metadados e schema) — pronto quando: o catálogo lista os 14 nós. _A contagem real é 14 (a spec lista 14 tipos); publicar com tipo desconhecido já retorna 400 no nó._
+- [~] Fechamento da fatia.
 
 ## Fatia 4 — `feat/triggers-scheduling`
 
