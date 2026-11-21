@@ -2,25 +2,28 @@
 
 > Memória entre sessões. Ao abrir uma nova sessão, leia este arquivo, a [spec.md](spec.md) e o [plan.md](plan.md), e faça checkout da branch da fatia atual.
 > Legenda: `[ ]` pendente · `[~]` em andamento · `[x]` feita.
+
+**Branch atual:** `feat/foundation` (base: `develop`)
+
 > Regras: tarefa ≤ ~1h; build, lint e testes verdes antes do `[x]`; checagem de KISS/YAGNI/DRY/SoC; **1 tarefa = 1 commit** (conventional commit, em inglês). Cada fatia termina com o fechamento: CI verde → push → rascunho de PR → pausa para aprovação.
 
 ## Fase 0 — Repositório
 
-- [ ] `git init`, `.gitignore` (.NET + Node), branches `main` e `develop` — pronto quando: `git branch` lista as duas.
+- [x] `git init`, `.gitignore` (.NET + Node), branches `main` e `develop` — pronto quando: `git branch` lista as duas.
 
 ## Fatia 1 — `feat/foundation`
 
-- [ ] Criar `Pipely.slnx`, `Directory.Build.props` (net10.0, nullable, TreatWarningsAsErrors) e `Directory.Packages.props` — pronto quando: `dotnet build` passa sem projetos.
-- [ ] Criar os projetos Sdk, Domain, Application, Engine, Nodes, Infrastructure, Api e Worker, além de `tests/` com as referências do plano — pronto quando: `dotnet build` verde e nenhuma referência proibida (Domain não depende de nada).
-- [ ] Entidades e enums do Domain — pronto quando: testes unitários de criação e invariantes passam.
-- [ ] `FlowDefinition` com validação (1 gatilho, sem ciclos, arestas válidas) — pronto quando: testes cobrem DAG válido, ciclo, 0 ou 2 gatilhos e aresta órfã.
-- [ ] `PipelyDbContext` em SQLite (WAL, busy_timeout), configurações, índices e migration inicial — pronto quando: teste de integração Up → Down → Up passa.
-- [ ] Auth: Identity + cookie, setup do primeiro Admin, policies Admin/Editor/Viewer — pronto quando: testes de API garantem 401 sem login, 403 para Viewer em escrita e setup só uma vez.
-- [ ] Endpoints de usuários (Admin) — pronto quando: CRUD testado; o e-mail é único.
-- [ ] Endpoints de fluxos (CRUD, publicar → `FlowVersion` imutável, ativar) — pronto quando: publicar um fluxo inválido → 400 ProblemDetails; editar não altera versões já publicadas.
-- [ ] Serilog, ProblemDetails global e `/health` — pronto quando: `/health` responde 200 com SQLite OK.
-- [ ] `docker-compose.yml` (api e rabbitmq) com Dockerfile da API e usuário não-root — pronto quando: `docker compose up` sobe e `/health` responde 200.
-- [ ] Fechamento da fatia (CI no GitHub Actions: build + test, push, PR, pausa).
+- [x] Criar `Pipely.slnx`, `Directory.Build.props` (net10.0, nullable, TreatWarningsAsErrors) e `Directory.Packages.props` — pronto quando: `dotnet build` passa sem projetos.
+- [x] Criar os projetos Sdk, Domain, Application, Engine, Nodes, Infrastructure, Api e Worker, além de `tests/` com as referências do plano — pronto quando: `dotnet build` verde e nenhuma referência proibida (Domain não depende de nada).
+- [x] Entidades e enums do Domain — pronto quando: testes unitários de criação e invariantes passam.
+- [x] `FlowDefinition` com validação (1 gatilho, sem ciclos, arestas válidas) — pronto quando: testes cobrem DAG válido, ciclo, 0 ou 2 gatilhos e aresta órfã.
+- [x] `PipelyDbContext` em SQLite (WAL, busy_timeout), configurações, índices e migration inicial — pronto quando: teste de integração Up → Down → Up passa.
+- [x] Auth: Identity + cookie, setup do primeiro Admin, policies Admin/Editor/Viewer — pronto quando: testes de API garantem 401 sem login, 403 para Viewer em escrita e setup só uma vez.
+- [x] Endpoints de usuários (Admin) — pronto quando: CRUD testado; o e-mail é único.
+- [x] Endpoints de fluxos (CRUD, publicar → `FlowVersion` imutável, ativar) — pronto quando: publicar um fluxo inválido → 400 ProblemDetails; editar não altera versões já publicadas.
+- [x] Serilog, ProblemDetails global e `/health` — pronto quando: `/health` responde 200 com SQLite OK.
+- [x] `docker-compose.yml` (api e rabbitmq) com Dockerfile da API e usuário não-root — pronto quando: `docker compose up` sobe e `/health` responde 200.
+- [~] Fechamento da fatia (CI no GitHub Actions: build + test, push, PR, pausa).
 
 ## Fatia 2 — `feat/execution-engine`
 
