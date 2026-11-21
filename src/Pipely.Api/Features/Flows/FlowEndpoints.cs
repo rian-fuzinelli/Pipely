@@ -166,7 +166,7 @@ public static class FlowEndpoints
     }
 
     private static FlowDetail ToDetail(Flow f) =>
-        new(f.Id, f.Name, f.Tags, f.IsActive, f.CurrentVersionId, f.UpdatedAt, JsonDocument.Parse(f.DraftDefinitionJson).RootElement.Clone());
+        new(f.Id, f.Name, f.Tags, f.IsActive, f.CurrentVersionId, f.UpdatedAt, JsonElement.Parse(f.DraftDefinitionJson));
 
     private static Guid UserId(ClaimsPrincipal me) => Guid.Parse(me.FindFirstValue(ClaimTypes.NameIdentifier)!);
 }
