@@ -2,6 +2,7 @@ using Pipely.Api.Features.Auth;
 using Pipely.Api.Features.Credentials;
 using Pipely.Api.Features.Executions;
 using Pipely.Api.Features.Flows;
+using Pipely.Api.Features.Hooks;
 using Pipely.Api.Features.Nodes;
 using Pipely.Api.Features.Users;
 using Pipely.Infrastructure;
@@ -54,6 +55,7 @@ app.MapGroup("/api/v1")
     .MapNodeCatalog();
 
 app.MapHub<ExecutionHub>(ExecutionHub.Path);
+app.MapWebhookTriggers();
 
 await app.RunAsync();
 
