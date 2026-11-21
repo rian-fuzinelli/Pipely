@@ -3,4 +3,10 @@
     <ProjectReference Include="../Pipely.Application/Pipely.Application.csproj" />
     <ProjectReference Include="../Pipely.Sdk/Pipely.Sdk.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Jint" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Pipely.Engine.Tests" />
+  </ItemGroup>
 </Project>
