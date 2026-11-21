@@ -100,7 +100,7 @@ public sealed class FlowRunnerTests : IAsyncDisposable
         Assert.Equal("Node 'f' failed: boom", execution.Error);
         Assert.Equal(2, _h.Budget.Calls);
         Assert.DoesNotContain(runs, r => r.NodeId == "after");
-        Assert.Contains(logs, l => l.NodeId == "f" && l.Level == LogLevel.Error);
+        Assert.Contains(logs, l => l.NodeId == "f" && l.Level == LogSeverity.Error);
     }
 
     [Fact]
