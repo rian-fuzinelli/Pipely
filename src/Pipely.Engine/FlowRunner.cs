@@ -175,10 +175,18 @@ public sealed class FlowRunner(
     private NodeContext BuildContext(RunState state, FlowNode node, IReadOnlyList<JsonObject> input, NodeLogger logger)
     {
         var parameters = node.Parameters is { ValueKind: JsonValueKind.Object } p ? JsonNode.Parse(p.GetRawText())!.AsObject() : [];
-        var byName = state.Definition.Nodes
-            .Where(n => state.Outputs.ContainsKey(n.Id))
-            .GroupBy(n => n.Name)
-            .ToDictionary(g => g.Key, g => FirstItem(state.Outputs[g.First().Id]));
+        // $node['x'] accepts a node's id (stable, shown in the editor) or its display name.
+        var byName = new Dictionary<string, JsonObject?>(StringComparer.Ordinal);
+        var ran = state.Definition.Nodes.Where(n => state.Outputs.ContainsKey(n.Id)).ToList();
+        foreach (var n in ran)
+        {
+            byName[n.Id] = FirstItem(state.Outputs[n.Id]);
+        }
+
+        foreach (var n in ran)
+        {
+            byName.TryAdd(n.Name, FirstItem(state.Outputs[n.Id]));
+        }
 
         JsonObject Resolve(int index) =>
             ExpressionEvaluator.Resolve(parameters, new ExpressionScope(
