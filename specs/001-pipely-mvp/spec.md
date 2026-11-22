@@ -14,41 +14,41 @@ Usuários avançados, desenvolvedores e pequenas empresas repetem tarefas manuai
 - [x] **FR3** Gatilho Webhook (POST) → Set (mapear campos) → Script (Python/PowerShell/Bash) → Webhook de saída.
 
 **Editor visual (Next.js)**
-- [ ] Canvas com pan/zoom, paleta de nós por categoria com busca, arrastar nó, conectar portas, apagar nó/aresta.
-- [ ] Painel lateral de configuração do nó selecionado; campos aceitam expressões `{{ ... }}`.
-- [ ] Salvar rascunho e Publicar (gera versão imutável); Ativar/Desativar fluxo.
-- [ ] Validação antes de publicar: exatamente 1 gatilho, sem ciclos, campos obrigatórios preenchidos — erros exibidos no nó.
-- [ ] Botão "Executar" manual; durante a execução cada nó mostra estado ao vivo (pendente/rodando/sucesso/erro) via SignalR.
+- [x] Canvas com pan/zoom, paleta de nós por categoria com busca, arrastar nó, conectar portas, apagar nó/aresta.
+- [x] Painel lateral de configuração do nó selecionado; campos aceitam expressões `{{ ... }}`.
+- [x] Salvar rascunho e Publicar (gera versão imutável); Ativar/Desativar fluxo.
+- [x] Validação antes de publicar: exatamente 1 gatilho, sem ciclos, campos obrigatórios preenchidos — erros exibidos no nó.
+- [x] Botão "Executar" manual; durante a execução cada nó mostra estado ao vivo (pendente/rodando/sucesso/erro) via SignalR.
 
 **Motor de execução**
-- [ ] Dados entre nós são `items[]` de objetos JSON; expressões acessam `$json`, `$node["Nome"].json`, `$execution`, `$now`.
-- [ ] Grafo executado em ordem topológica (DAG); If tem portas `true`/`false`.
-- [ ] Retry por nó configurável (tentativas 0–5, backoff exponencial base configurável); esgotado → execução `Failed`.
-- [ ] Reexecução de uma execução `Failed` a partir do nó que falhou, reaproveitando as saídas anteriores.
-- [ ] Timeout por nó (padrão 5 min) e por execução (padrão 30 min).
-- [ ] Cancelamento de execução em andamento pela UI.
+- [x] Dados entre nós são `items[]` de objetos JSON; expressões acessam `$json`, `$node["Nome"].json`, `$execution`, `$now`.
+- [x] Grafo executado em ordem topológica (DAG); If tem portas `true`/`false`.
+- [x] Retry por nó configurável (tentativas 0–5, backoff exponencial base configurável); esgotado → execução `Failed`.
+- [x] Reexecução de uma execução `Failed` a partir do nó que falhou, reaproveitando as saídas anteriores.
+- [x] Timeout por nó (padrão 5 min) e por execução (padrão 30 min).
+- [x] Cancelamento de execução em andamento pela UI.
 
 **Nós do MVP**
-- [ ] Gatilhos: Manual, Cron (Quartz.NET, com fuso), Pasta (created/changed/deleted, filtro glob), Webhook (`POST/GET /hooks/{flowId}/{path}`, token opcional).
-- [ ] Ações: HTTP Request, Arquivo (ler/escrever/renomear/mover/apagar), CSV (ler→items / items→escrever/anexar), Script (PowerShell/Bash/Python via processo do SO).
-- [ ] Lógica: If, Set.
-- [ ] Notificação: Email (SMTP), Webhook de saída, Discord, Slack.
+- [x] Gatilhos: Manual, Cron (Quartz.NET, com fuso), Pasta (created/changed/deleted, filtro glob), Webhook (`POST/GET /hooks/{flowId}/{path}`, token opcional).
+- [x] Ações: HTTP Request, Arquivo (ler/escrever/renomear/mover/apagar), CSV (ler→items / items→escrever/anexar), Script (PowerShell/Bash/Python via processo do SO).
+- [x] Lógica: If, Set.
+- [x] Notificação: Email (SMTP), Webhook de saída, Discord, Slack.
 
 **Histórico, logs, agendamento**
-- [ ] Lista de execuções filtrável por fluxo, status, período; detalhe mostra entrada/saída de cada nó e logs.
-- [ ] Logs estruturados por execução/nó (nível, timestamp, mensagem); stdout/stderr de Script capturados (limite 1 MB por nó).
-- [ ] Tela de agendamentos: próximas execuções de cada fluxo Cron; pausar/retomar.
-- [ ] Retenção configurável (padrão 30 dias); job diário remove execuções/logs antigos.
+- [x] Lista de execuções filtrável por fluxo, status, período; detalhe mostra entrada/saída de cada nó e logs.
+- [x] Logs estruturados por execução/nó (nível, timestamp, mensagem); stdout/stderr de Script capturados (limite 1 MB por nó).
+- [x] Tela de agendamentos: próximas execuções de cada fluxo Cron; pausar/retomar.
+- [x] Retenção configurável (padrão 30 dias); job diário remove execuções/logs antigos.
 
 **Extensões**
-- [ ] SDK `Pipely.Sdk` (NuGet) com `INodeExecutor` + atributo/manifesto descrevendo nome, categoria, ícone, schema de parâmetros (JSON Schema).
-- [ ] DLLs em `/plugins/<nome>/` carregadas no startup via `AssemblyLoadContext`; nó aparece na paleta com formulário gerado do schema.
-- [ ] Plugin inválido (falha de carga/manifesto) é ignorado com log de erro, sem derrubar o Worker.
+- [x] SDK `Pipely.Sdk` (NuGet) com `INodeExecutor` + atributo/manifesto descrevendo nome, categoria, ícone, schema de parâmetros (JSON Schema).
+- [x] DLLs em `/plugins/<nome>/` carregadas no startup via `AssemblyLoadContext`; nó aparece na paleta com formulário gerado do schema.
+- [x] Plugin inválido (falha de carga/manifesto) é ignorado com log de erro, sem derrubar o Worker.
 
 **Usuários e credenciais**
-- [ ] Login com email/senha; primeiro acesso cria o Admin.
-- [ ] Papéis: Admin (tudo + usuários + plugins), Editor (CRUD fluxos/credenciais, executar), Viewer (somente leitura de fluxos, execuções e logs).
-- [ ] Cofre de credenciais (SMTP, tokens, API keys) cifrado com ASP.NET Data Protection; valor nunca retornado pela API nem escrito em logs (mascarado `***`).
+- [x] Login com email/senha; primeiro acesso cria o Admin.
+- [x] Papéis: Admin (tudo + usuários + plugins), Editor (CRUD fluxos/credenciais, executar), Viewer (somente leitura de fluxos, execuções e logs).
+- [x] Cofre de credenciais (SMTP, tokens, API keys) cifrado com ASP.NET Data Protection; valor nunca retornado pela API nem escrito em logs (mascarado `***`).
 
 ## Fora de escopo (explícito)
 
@@ -126,4 +126,4 @@ Usuários avançados, desenvolvedores e pequenas empresas repetem tarefas manuai
 ## Perguntas em aberto (riscos)
 
 - [ ] Prazo/marco de entrega não definido.
-- [ ] Linguagem de expressão: subconjunto próprio vs. engine JS (ex.: Jint) — decidir no `plan.md`.
+- [x] Linguagem de expressão: subconjunto próprio vs. engine JS (ex.: Jint) — decidido: Jint.
