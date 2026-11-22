@@ -56,3 +56,67 @@ jobs:
       - run: npm run lint
       - run: npx tsc --noEmit
       - run: npm run build
+
+  e2e:
+    # Pinned: the Playwright version in web/ does not support Chromium on ubuntu-latest (26.04) yet.
+    runs-on: ubuntu-24.04
+    needs: [dotnet, web]
+    timeout-minutes: 30
+    env:
+      COMPOSE_PROJECT_NAME: pipely-e2e
+      PIPELY_BASE_URL: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      # Throwaway secrets for a stack that only lives inside this job.
+      - name: Generate secrets
+        run: |
+          echo "RABBITMQ_PASSWORD=$(openssl rand -hex 16)" >> "$GITHUB_ENV"
+          # Identity needs lower, upper, digit and symbol: random hex, its uppercase copy, a 0 and a dash.
+          R=$(openssl rand -hex 12)
+          echo "PIPELY_E2E_PASSWORD=${R}0${R^^}-" >> "$GITHUB_ENV"
+
+      # The Worker runs as a non-root user and moves/writes files under /watch.
+      - name: Prepare host folders
+        run: mkdir -p watch plugins && chmod 777 watch
+
+      - name: Start the stack with fake services
+        run: docker compose -f docker-compose.yml -f docker-compose.e2e.yml up -d --build --wait
+
+      - name: Wait for the UI and API
+        run: |
+          for i in $(seq 1 60); do
+            curl -fs http://localhost:3000/api/v1/auth/setup && exit 0
+            sleep 2
+          done
+          exit 1
+
+      - name: Install Playwright
+        working-directory: web
+        run: npm ci && npx playwright install --with-deps chromium
+
+      - name: E2E (editor + reference flows)
+        working-directory: web
+        # umask 000 so folders the tests create stay writable for the Worker's user.
+        run: umask 000 && npx playwright test
+
+      - name: Start latency benchmark (p95 < 2 s)
+        working-directory: web
+        run: node e2e/bench/manual-start.mjs 100
+
+      - name: Service logs
+        if: failure()
+        run: docker compose -f docker-compose.yml -f docker-compose.e2e.yml logs --no-color --tail 300
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-results
+          path: web/test-results
+          retention-days: 7
