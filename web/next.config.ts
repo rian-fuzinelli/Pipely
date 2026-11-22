@@ -1,0 +1,17 @@
+import type { NextConfig } from "next";
+
+// The browser only talks to this origin. /api and /hubs are proxied to the Pipely API,
+// so the API's SameSite=Strict auth cookie works without CORS.
+const apiUrl = process.env.PIPELY_API_URL ?? "http://localhost:5160";
+
+const nextConfig: NextConfig = {
+  output: "standalone",
+  async rewrites() {
+    return [
+      { source: "/api/:path*", destination: `${apiUrl}/api/:path*` },
+      { source: "/hubs/:path*", destination: `${apiUrl}/hubs/:path*` },
+    ];
+  },
+};
+
+export default nextConfig;
