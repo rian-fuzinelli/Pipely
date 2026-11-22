@@ -94,6 +94,13 @@ internal sealed class TriggerHarness : IAsyncDisposable
         return await scope.ServiceProvider.GetRequiredService<PipelyDbContext>().Executions.AsNoTracking().Where(e => e.FlowId == flowId).ToListAsync();
     }
 
+    public async Task<string?> TriggerErrorAsync(Guid flowId)
+    {
+        await using var scope = Services.CreateAsyncScope();
+        return await scope.ServiceProvider.GetRequiredService<PipelyDbContext>().Flows.AsNoTracking()
+            .Where(f => f.Id == flowId).Select(f => f.TriggerError).SingleAsync();
+    }
+
     public async Task AddRunningExecutionAsync(Guid flowId)
     {
         await using var scope = Services.CreateAsyncScope();

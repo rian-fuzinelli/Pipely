@@ -60,10 +60,26 @@ public sealed class FolderWatcherTests : IAsyncLifetime
 
         await Watcher.SyncOnceAsync(ct);
         Assert.NotNull(Watcher.Errors[flowId]);
+        Assert.Equal(Watcher.Errors[flowId], await _h.TriggerErrorAsync(flowId)); // visible to the API and UI
 
         Directory.CreateDirectory(missing);
         await Watcher.SyncOnceAsync(ct);
         Assert.Null(Watcher.Errors[flowId]);
+        Assert.Null(await _h.TriggerErrorAsync(flowId));
+    }
+
+    [Fact]
+    public async Task DeactivatingFlowInError_ClearsItsTriggerError()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var flowId = await _h.CreateFlowAsync("trigger.folder", new { path = Path.Combine(_dir, "missing") });
+        await Watcher.SyncOnceAsync(ct);
+        Assert.NotNull(await _h.TriggerErrorAsync(flowId));
+
+        await _h.SetActiveAsync(flowId, false);
+        await Watcher.SyncOnceAsync(ct);
+
+        Assert.Null(await _h.TriggerErrorAsync(flowId));
     }
 
     [Fact]
