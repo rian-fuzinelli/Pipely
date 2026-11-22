@@ -30,6 +30,7 @@ public static class WebhookTriggerEndpoints
         app.MapMethods("/hooks/{flowId:guid}/{**path}", ["GET", "POST"], HandleAsync)
             .AllowAnonymous()
             .WithTags("Webhooks")
+            .RequireRateLimiting(Hosting.Hardening.WebhooksPolicy)
             .DisableAntiforgery();
         return app;
     }
