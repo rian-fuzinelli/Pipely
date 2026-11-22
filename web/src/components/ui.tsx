@@ -9,7 +9,7 @@ export function Button({ variant = "ghost", className, ...props }: ButtonHTMLAtt
     <button
       {...props}
       className={clsx(
-        "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50",
+        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50",
         variant === "primary" && "bg-violet-600 text-white hover:bg-violet-500",
         variant === "ghost" && "border border-zinc-700 text-zinc-200 hover:bg-zinc-800",
         variant === "danger" && "border border-rose-800 text-rose-300 hover:bg-rose-950",

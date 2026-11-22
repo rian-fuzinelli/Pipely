@@ -55,7 +55,9 @@ function Editor({ flow, catalog }: { flow: FlowDetail; catalog: NodeType[] }) {
   const detail = useQuery({
     queryKey: ["execution", execution?.id],
     queryFn: () => api.get<ExecutionDetail>(`/executions/${execution!.id}`),
-    enabled: !!execution && finished.has(execution.status),
+    enabled: !!execution,
+    // Events can arrive before the hub subscription is in place (fast runs), so poll until the run ends.
+    refetchInterval: (q) => (q.state.data && finished.has(q.state.data.execution.status) ? false : 1000),
   });
 
   const byType = useMemo(() => new Map(catalog.map((t) => [t.type, t])), [catalog]);
@@ -66,10 +68,11 @@ function Editor({ flow, catalog }: { flow: FlowDetail; catalog: NodeType[] }) {
     if (e.kind === "Execution") setExecution((x) => (x ? { ...x, status: e.status as ExecutionSummary["status"], error: e.message ?? x.error } : x));
   });
 
-  // Pull authoritative node statuses once the run finishes (covers events missed while connecting).
+  // The stored execution is authoritative; merge it over whatever live events already showed.
   useEffect(() => {
     if (!detail.data) return;
-    setStatuses(Object.fromEntries(detail.data.nodeRuns.map((r) => [r.nodeId, r.status])));
+    setStatuses((s) => ({ ...s, ...Object.fromEntries(detail.data.nodeRuns.map((r) => [r.nodeId, r.status])) }));
+    setExecution(detail.data.execution);
   }, [detail.data]);
 
   const viewNodes = useMemo(
@@ -86,7 +89,10 @@ function Editor({ flow, catalog }: { flow: FlowDetail; catalog: NodeType[] }) {
     (meta: NodeType, position?: { x: number; y: number }) => {
       setNodes((current) => {
         const id = newNodeId(meta.type, current);
-        const at = position ?? screenToFlowPosition({ x: window.innerWidth / 2, y: window.innerHeight / 2 });
+        // Clicked (not dropped) nodes go to the right of the last one, so they never stack.
+        const last = current.at(-1);
+        const at = position
+          ?? (last ? { x: last.position.x + 260, y: last.position.y } : screenToFlowPosition({ x: window.innerWidth / 2, y: window.innerHeight / 2 }));
         const node: CanvasNode = {
           id,
           type: "pipely",
@@ -137,7 +143,8 @@ function Editor({ flow, catalog }: { flow: FlowDetail; catalog: NodeType[] }) {
     onError: (e) => {
       if (e instanceof ApiError && Object.keys(e.errors).length) {
         setNodeErrors(e.errors);
-        setMessage("The flow has errors; fix the highlighted nodes.");
+        const flowLevel = e.errors.flow?.join(" ");
+        setMessage(`The flow has errors. ${flowLevel ?? "Fix the highlighted nodes."}`);
       }
     },
   });
@@ -240,6 +247,7 @@ function Editor({ flow, catalog }: { flow: FlowDetail; catalog: NodeType[] }) {
             deleteKeyCode={canEdit ? ["Backspace", "Delete"] : null}
             colorMode="dark"
             fitView
+            fitViewOptions={{ maxZoom: 1 }}
           >
             <Background gap={20} />
             <Controls />
