@@ -87,7 +87,11 @@ export default function FlowsPage() {
                 </div>
               </Td>
               <Td>
-                <span className={f.isActive ? "text-emerald-300" : "text-zinc-500"}>{f.isActive ? "Active" : "Inactive"}</span>
+                {f.triggerError ? (
+                  <span className="text-rose-300" title={f.triggerError} data-testid="trigger-error">Trigger error</span>
+                ) : (
+                  <span className={f.isActive ? "text-emerald-300" : "text-zinc-500"}>{f.isActive ? "Active" : "Inactive"}</span>
+                )}
               </Td>
               <Td>{f.currentVersionId ? "yes" : "draft only"}</Td>
               <Td>{fmtDate(f.updatedAt)}</Td>
