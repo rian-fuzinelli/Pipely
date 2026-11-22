@@ -67,11 +67,11 @@
 
 ## Fatia 5 — `feat/plugins`
 
-- [ ] `PluginLoader` (`AssemblyLoadContext` por pasta em `/plugins/<nome>/`, plugins inválidos isolados) — pronto quando: teste com uma DLL quebrada registra o erro e o Worker sobe normalmente.
-- [ ] Plugin de exemplo `samples/Pipely.Plugin.Hello` — pronto quando: aparece no catálogo e executa num fluxo.
-- [ ] Validação de fluxo com nó de plugin ausente (bloqueia publicar/ativar; execução falha com "nó desconhecido") — pronto quando: testes passam.
-- [ ] Empacotar o SDK como NuGet e documentar em `docs/plugins.md` — pronto quando: `dotnet pack` gera o `.nupkg`.
-- [ ] Fechamento da fatia.
+- [x] `PluginLoader` (`AssemblyLoadContext` por pasta em `/plugins/<nome>/`, plugins inválidos isolados) — pronto quando: teste com uma DLL quebrada registra o erro e o Worker sobe normalmente.
+- [x] Plugin de exemplo `samples/Pipely.Plugin.Hello` — pronto quando: aparece no catálogo e executa num fluxo.
+- [x] Validação de fluxo com nó de plugin ausente (bloqueia publicar/ativar; execução falha com "nó desconhecido") — pronto quando: testes passam. _Publicar já bloqueava desde a Fatia 3; ativar só é possível depois de publicar. A execução agora falha antes de rodar qualquer nó._
+- [x] Empacotar o SDK como NuGet e documentar em `docs/plugins.md` — pronto quando: `dotnet pack` gera o `.nupkg`.
+- [~] Fechamento da fatia.
 
 ## Fatia 6 — `feat/web-editor`
 

@@ -34,3 +34,6 @@ jobs:
         run: |
           dotnet tool restore
           dotnet ef migrations has-pending-model-changes -p src/Pipely.Infrastructure -s src/Pipely.Infrastructure --no-build --configuration Release
+
+      - name: Pack the plugin SDK
+        run: dotnet pack src/Pipely.Sdk/Pipely.Sdk.csproj --no-build --configuration Release -o artifacts
