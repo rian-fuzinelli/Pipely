@@ -84,6 +84,17 @@ public sealed class PluginLoaderTests : IDisposable
     }
 
     [Fact]
+    public void RelativePluginsPath_IsResolvedAgainstTheWorkingDirectory()
+    {
+        InstallHello();
+        var relative = Path.GetRelativePath(Environment.CurrentDirectory, _plugins);
+
+        var info = Assert.Single(PluginLoader.LoadAll(relative, new NodeRegistry()));
+
+        Assert.True(info.Loaded, info.Error);
+    }
+
+    [Fact]
     public void MissingPluginsFolder_LoadsNothing()
     {
         Assert.Empty(PluginLoader.LoadAll(Path.Combine(_plugins, "nope"), new NodeRegistry()));

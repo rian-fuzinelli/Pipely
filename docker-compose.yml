@@ -15,6 +15,7 @@ services:
     environment: *pipely-env
     volumes:
       - pipely-data:/app/data
+      - ${PIPELY_PLUGINS_DIR:-./plugins}:/app/plugins:ro
     depends_on:
       rabbitmq:
         condition: service_healthy
@@ -29,6 +30,8 @@ services:
       - pipely-data:/app/data
       # Folders that folder triggers watch and file nodes read/write. Point it at a host folder you choose.
       - ${PIPELY_WATCH_DIR:-./watch}:/watch
+      # Node plugins; the API reads the same folder to list them in the catalog.
+      - ${PIPELY_PLUGINS_DIR:-./plugins}:/app/plugins:ro
     depends_on:
       rabbitmq:
         condition: service_healthy
