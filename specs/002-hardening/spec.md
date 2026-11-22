@@ -8,13 +8,13 @@ Deixar uma instalação com `docker compose` segura para expor fora da rede loca
 
 ## Requisitos
 
-- [ ] **HTTPS opcional:** um perfil `proxy` no compose sobe o Caddy, que obtém o certificado automaticamente para `PIPELY_DOMAIN`. `/api`, `/hubs` e `/hooks` vão direto para a API; o resto vai para a UI.
-- [ ] **Proxy confiável:** atrás do Caddy, a API usa os cabeçalhos `X-Forwarded-*` (IP real do cliente e HTTPS), e o cookie de login só trafega por HTTPS.
-- [ ] **Portas internas fechadas:** API (8080) e RabbitMQ (5672, 15672) escutam só em `127.0.0.1` por padrão.
-- [ ] **Limite de requisições por IP:** login e setup (10/min) e webhooks (120/min) respondem 429 quando excedem; limites configuráveis.
-- [ ] **Chaves de criptografia protegidas:** com `DataProtection__CertificatePath` (+ senha), as chaves do Data Protection são cifradas em disco com esse certificado. Sem ele, o comportamento atual continua, com aviso no log.
-- [ ] **Health checks:** API (`/health`), Worker (heartbeat) e UI têm health check no compose; serviços dependentes só sobem quando a dependência está saudável.
-- [ ] **Documentação:** README explica o modo HTTPS, a geração do certificado das chaves e os limites.
+- [x] **HTTPS opcional:** um perfil `proxy` no compose sobe o Caddy, que obtém o certificado automaticamente para `PIPELY_DOMAIN`. `/api`, `/hubs` e `/hooks` vão direto para a API; o resto vai para a UI.
+- [x] **Proxy confiável:** atrás do Caddy, a API usa os cabeçalhos `X-Forwarded-*` (IP real do cliente e HTTPS), e o cookie de login só trafega por HTTPS.
+- [x] **Portas internas fechadas:** API (8080) e RabbitMQ (5672, 15672) escutam só em `127.0.0.1` por padrão.
+- [x] **Limite de requisições por IP:** login e setup (10/min) e webhooks (120/min) respondem 429 quando excedem; limites configuráveis.
+- [x] **Chaves de criptografia protegidas:** com `DataProtection__CertificatePath` (+ senha), as chaves do Data Protection são cifradas em disco com esse certificado. Sem ele, o comportamento atual continua, com aviso no log.
+- [x] **Health checks:** API (`/health`), Worker (heartbeat) e UI têm health check no compose; serviços dependentes só sobem quando a dependência está saudável.
+- [x] **Documentação:** README explica o modo HTTPS, a geração do certificado das chaves e os limites.
 
 ## Fora de escopo
 
