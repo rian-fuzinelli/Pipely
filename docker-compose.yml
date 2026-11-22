@@ -35,6 +35,17 @@ services:
       api:
         condition: service_started
 
+  web:
+    build:
+      context: web
+      args:
+        PIPELY_API_URL: http://api:8080
+    ports:
+      - "${PIPELY_WEB_PORT:-3000}:3000"
+    depends_on:
+      api:
+        condition: service_started
+
   rabbitmq:
     image: rabbitmq:4-management
     ports:

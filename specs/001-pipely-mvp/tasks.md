@@ -3,7 +3,7 @@
 > Memória entre sessões. Ao abrir uma nova sessão, leia este arquivo, a [spec.md](spec.md) e o [plan.md](plan.md), e faça checkout da branch da fatia atual.
 > Legenda: `[ ]` pendente · `[~]` em andamento · `[x]` feita.
 
-**Branch atual:** `feat/plugins` (empilhada sobre `feat/triggers-scheduling`, cujo PR ainda não foi aberto) (base: `develop`)
+**Branch atual:** `feat/web-editor` (empilhada sobre `feat/plugins` (PR #6), que está sobre `feat/triggers-scheduling` (PR #5))
 
 > Regras: tarefa ≤ ~1h; build, lint e testes verdes antes do `[x]`; checagem de KISS/YAGNI/DRY/SoC; **1 tarefa = 1 commit** (conventional commit, em inglês). Cada fatia termina com o fechamento: CI verde → push → rascunho de PR → pausa para aprovação.
 
@@ -75,17 +75,19 @@
 
 ## Fatia 6 — `feat/web-editor`
 
-- [ ] Scaffold Next.js (App Router, TypeScript, Tailwind, shadcn, TanStack Query), cliente da API e Dockerfile — pronto quando: `npm run build` e `lint` verdes.
-- [ ] Login, setup do primeiro Admin e guarda de rotas por papel — pronto quando: teste Playwright faz login e o Viewer não vê os botões de edição.
-- [ ] Lista de fluxos (criar, renomear, tags, ativar) — pronto quando: teste Playwright passa.
-- [ ] Canvas com React Flow (pan/zoom, arrastar a partir da paleta com busca, conectar, apagar) — pronto quando: teste Playwright cria 3 nós conectados.
-- [ ] Painel de configuração com formulário gerado do JSON Schema, campos de expressão e seletor de credencial — pronto quando: salvar persiste os parâmetros.
-- [ ] Rascunho, publicar e erros de validação exibidos no nó — pronto quando: publicar um fluxo inválido destaca o nó com erro.
-- [ ] Executar manualmente com o estado de cada nó ao vivo (SignalR) e cancelamento — pronto quando: teste Playwright vê os nós ficando verdes.
-- [ ] Histórico de execuções (filtros) e detalhe (entrada/saída por nó, logs, reexecutar do ponto de falha) — pronto quando: teste Playwright reexecuta uma execução que falhou.
-- [ ] Telas de agendamentos, credenciais, usuários e configurações (retenção) — pronto quando: testes Playwright básicos passam.
-- [ ] Web no docker-compose — pronto quando: `docker compose up` serve a UI completa.
-- [ ] Fechamento da fatia.
+- [x] Scaffold Next.js (App Router, TypeScript, Tailwind, shadcn, TanStack Query), cliente da API e Dockerfile — pronto quando: `npm run build` e `lint` verdes.
+- [x] Login, setup do primeiro Admin e guarda de rotas por papel — pronto quando: teste Playwright faz login e o Viewer não vê os botões de edição.
+- [x] Lista de fluxos (criar, renomear, tags, ativar) — pronto quando: teste Playwright passa.
+- [x] Canvas com React Flow (pan/zoom, arrastar a partir da paleta com busca, conectar, apagar) — pronto quando: teste Playwright cria 3 nós conectados.
+- [x] Painel de configuração com formulário gerado do JSON Schema, campos de expressão e seletor de credencial — pronto quando: salvar persiste os parâmetros.
+- [x] Rascunho, publicar e erros de validação exibidos no nó — pronto quando: publicar um fluxo inválido destaca o nó com erro.
+- [x] Executar manualmente com o estado de cada nó ao vivo (SignalR) e cancelamento — pronto quando: teste Playwright vê os nós ficando verdes.
+- [x] Histórico de execuções (filtros) e detalhe (entrada/saída por nó, logs, reexecutar do ponto de falha) — pronto quando: teste Playwright reexecuta uma execução que falhou.
+- [x] Telas de agendamentos, credenciais, usuários e configurações (retenção) — pronto quando: testes Playwright básicos passam.
+- [x] Web no docker-compose — pronto quando: `docker compose up` serve a UI completa.
+- [~] Fechamento da fatia.
+
+Notas: componentes de UI próprios com Tailwind (sem o CLI do shadcn). SignalR passa pelo proxy do Next via SSE/long polling, e o editor também consulta a execução a cada 1 s até terminar, porque execuções rápidas terminam antes da inscrição. Publicar valida o grafo (gatilho, ciclos, retry, timeout, tipos, cron), não os parâmetros obrigatórios. Playwright roda contra uma stack nova (`PIPELY_BASE_URL`); ainda não está no CI.
 
 ## Fatia 7 — `feat/reference-flows`
 
