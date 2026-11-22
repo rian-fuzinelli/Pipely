@@ -13,6 +13,12 @@ public sealed class Flow
     public Guid CreatedBy { get; private set; }
     public DateTimeOffset UpdatedAt { get; private set; }
 
+    /// <summary>
+    /// Why the flow's trigger cannot run right now (e.g. a watched folder is missing), or null when it is fine.
+    /// Written by the Worker, which owns the triggers; shown in the UI.
+    /// </summary>
+    public string? TriggerError { get; private set; }
+
     public static Flow Create(string name, Guid createdBy, DateTimeOffset now)
     {
         var flow = new Flow { Id = Guid.CreateVersion7(), CreatedBy = createdBy };

@@ -11,10 +11,12 @@ using Pipely.Infrastructure.Scheduling;
 
 namespace Pipely.Api.Features.Flows;
 
-public sealed record FlowSummary(Guid Id, string Name, IReadOnlyList<string> Tags, bool IsActive, Guid? CurrentVersionId, DateTimeOffset UpdatedAt);
+public sealed record FlowSummary(
+    Guid Id, string Name, IReadOnlyList<string> Tags, bool IsActive, Guid? CurrentVersionId, DateTimeOffset UpdatedAt, string? TriggerError);
 
 public sealed record FlowDetail(
-    Guid Id, string Name, IReadOnlyList<string> Tags, bool IsActive, Guid? CurrentVersionId, DateTimeOffset UpdatedAt, JsonElement Definition);
+    Guid Id, string Name, IReadOnlyList<string> Tags, bool IsActive, Guid? CurrentVersionId, DateTimeOffset UpdatedAt, string? TriggerError,
+    JsonElement Definition);
 
 public sealed record FlowVersionDto(Guid Id, int Number, DateTimeOffset PublishedAt, Guid PublishedBy);
 
@@ -32,7 +34,7 @@ public static class FlowEndpoints
         read.MapGet("/", async (IPipelyDbContext db, CancellationToken ct) =>
             await db.Flows.AsNoTracking()
                 .OrderByDescending(f => f.UpdatedAt)
-                .Select(f => new FlowSummary(f.Id, f.Name, f.Tags, f.IsActive, f.CurrentVersionId, f.UpdatedAt))
+                .Select(f => new FlowSummary(f.Id, f.Name, f.Tags, f.IsActive, f.CurrentVersionId, f.UpdatedAt, f.TriggerError))
                 .ToListAsync(ct));
 
         read.MapGet("/{id:guid}", async (Guid id, IPipelyDbContext db, CancellationToken ct) =>
@@ -185,7 +187,7 @@ public static class FlowEndpoints
             .OfType<FlowValidationError>();
 
     private static FlowDetail ToDetail(Flow f) =>
-        new(f.Id, f.Name, f.Tags, f.IsActive, f.CurrentVersionId, f.UpdatedAt, JsonElement.Parse(f.DraftDefinitionJson));
+        new(f.Id, f.Name, f.Tags, f.IsActive, f.CurrentVersionId, f.UpdatedAt, f.TriggerError, JsonElement.Parse(f.DraftDefinitionJson));
 
     private static Guid UserId(ClaimsPrincipal me) => Guid.Parse(me.FindFirstValue(ClaimTypes.NameIdentifier)!);
 }
