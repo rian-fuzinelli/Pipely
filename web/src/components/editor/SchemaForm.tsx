@@ -44,7 +44,7 @@ export function SchemaForm({ schema, value, onChange, disabled }: Props) {
         />
       ))}
       <p className="text-[11px] text-zinc-500">
-        Use <code className="text-violet-300">{"{{ $json.field }}"}</code> or <code className="text-violet-300">{"{{ $node['id'].json.x }}"}</code> in any field.
+        Use <code className="text-violet-300">{"{{ $json.field }}"}</code> or <code className="text-violet-300">{"{{ $node['id or name'].json.x }}"}</code> in any field.
       </p>
     </div>
   );

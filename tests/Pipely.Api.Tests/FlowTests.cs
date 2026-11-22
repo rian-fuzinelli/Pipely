@@ -14,10 +14,40 @@ public sealed class FlowTests : IDisposable
         nodes = new object[]
         {
             new { id = "t", type = "trigger.manual", name = "Start", typeVersion = 1, position = new { x = 0, y = 0 } },
-            new { id = "a", type = "action.http", name = marker, typeVersion = 1, position = new { x = 200, y = 0 } },
+            new { id = "a", type = "action.http", name = marker, typeVersion = 1, position = new { x = 200, y = 0 }, parameters = (object)new { url = "https://example.test" } },
         },
         edges = new[] { new { from = "t", fromPort = "main", to = "a", toPort = "main" } },
     };
+
+    [Fact]
+    public async Task Publish_RejectsMissingRequiredParameters_AndUnknownNodeReferences()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        using var editor = await _factory.UserAsync(Role.Editor);
+        var id = await CreateAsync(editor, ct);
+        var definition = new
+        {
+            nodes = new object[]
+            {
+                new { id = "t", type = "trigger.manual", name = "Start", typeVersion = 1, position = new { x = 0, y = 0 } },
+                new { id = "http", type = "action.http", name = "Fetch", typeVersion = 1, position = new { x = 200, y = 0 } },
+                new { id = "set", type = "logic.set", name = "Map", typeVersion = 1, position = new { x = 400, y = 0 }, parameters = new { fields = new[] { new { name = "x", value = "{{ $node['nope'].json.a }}" } } } },
+            },
+            edges = new[]
+            {
+                new { from = "t", fromPort = "main", to = "http", toPort = "main" },
+                new { from = "http", fromPort = "main", to = "set", toPort = "main" },
+            },
+        };
+        await editor.PutAsJsonAsync($"/api/v1/flows/{id}", new { name = "f", definition }, ct);
+
+        var response = await editor.PostAsync($"/api/v1/flows/{id}/publish", null, ct);
+        var errors = (await response.Content.ReadFromJsonAsync<JsonElement>(ct)).GetProperty("errors");
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("'URL' is required.", errors.GetProperty("http")[0].GetString());
+        Assert.Contains("$node['nope']", errors.GetProperty("set")[0].GetString(), StringComparison.Ordinal);
+    }
 
     [Fact]
     public async Task Viewer_CanReadButNotWrite()

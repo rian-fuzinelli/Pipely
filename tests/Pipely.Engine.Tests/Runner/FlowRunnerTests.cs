@@ -32,6 +32,25 @@ public sealed class FlowRunnerTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task NodeExpressions_AcceptTheNodeIdOrItsName()
+    {
+        var named = new { id = "a", type = "test.set", name = "Doubler", typeVersion = 1, position = new { x = 0, y = 0 }, parameters = new { field = "double", value = "{{ $json.n * 2 }}" } };
+        var id = await _h.QueueAsync(
+            [
+                Node("t", "trigger.test"),
+                named,
+                Node("b", "test.set", new { field = "both", value = "{{ $node['a'].json.double }}/{{ $node[\"Doubler\"].json.double }}" }),
+            ],
+            [Edge("t", "a"), Edge("a", "b")],
+            """[{"n":3}]""");
+
+        await _h.RunAsync(id);
+        var (_, runs, _) = await _h.LoadAsync(id);
+
+        Assert.Equal("6/6", Output(runs.Single(r => r.NodeId == "b"))[0]!["both"]!.GetValue<string>());
+    }
+
+    [Fact]
     public async Task If_RoutesItemsByPort_AndBranchWithoutItemsIsSkipped()
     {
         var id = await _h.QueueAsync(
