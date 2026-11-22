@@ -1,6 +1,7 @@
 using Pipely.Application.Abstractions;
 using Pipely.Application.Executions;
 using Pipely.Engine;
+using Pipely.Engine.Plugins;
 using Pipely.Infrastructure;
 using Pipely.Nodes;
 using Pipely.Worker.Scheduling;
@@ -17,9 +18,12 @@ public static class WorkerSetup
         services.AddPipelyPersistence(configuration);
         services.AddPipelyMessaging(configuration);
 
-        var registry = new NodeRegistry();
-        registry.RegisterAssembly(typeof(Pipely.Nodes.NodesSetup).Assembly);
-        services.AddSingleton(registry);
+        var catalog = NodeCatalog.Build(
+            typeof(NodesSetup).Assembly,
+            configuration[$"{PluginOptions.Section}:Path"] ?? new PluginOptions().Path);
+        services.AddSingleton(catalog);
+        services.AddSingleton(catalog.Registry);
+        services.AddHostedService<PluginReport>();
         services.AddPipelyBuiltInNodes();
 
         services.Configure<FlowRunnerOptions>(configuration.GetSection(FlowRunnerOptions.Section));

@@ -9,7 +9,7 @@ namespace Pipely.Api.Tests;
 /// Boots the real API against a throwaway SQLite file. Without a broker it points at a closed port,
 /// so anything that needs RabbitMQ fails fast (503) instead of hanging.
 /// </summary>
-public sealed class PipelyApiFactory(string? rabbitConnectionString = null) : WebApplicationFactory<Program>
+public sealed class PipelyApiFactory(string? rabbitConnectionString = null, string? pluginsPath = null) : WebApplicationFactory<Program>
 {
     private readonly string _dbPath = Path.Combine(Path.GetTempPath(), $"pipely-api-{Guid.NewGuid():N}.db");
 
@@ -24,6 +24,7 @@ public sealed class PipelyApiFactory(string? rabbitConnectionString = null) : We
     {
         builder.UseSetting("ConnectionStrings:Pipely", ConnectionString);
         builder.UseSetting("RabbitMq:ConnectionString", RabbitConnectionString);
+        builder.UseSetting("Plugins:Path", pluginsPath ?? Path.Combine(Path.GetTempPath(), "pipely-no-plugins"));
     }
 
     public HttpClient NewClient() => CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = true });

@@ -30,9 +30,11 @@ builder.Services.AddSignalR().AddJsonProtocol(o =>
     o.PayloadSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter()));
 builder.Services.AddHostedService<ExecutionEventRelay>();
 builder.Services.AddPipelyCredentials(builder.Configuration);
-var nodeRegistry = new Pipely.Engine.NodeRegistry();
-nodeRegistry.RegisterAssembly(typeof(Pipely.Nodes.NodesSetup).Assembly);
-builder.Services.AddSingleton(nodeRegistry);
+var nodeCatalog = Pipely.Engine.Plugins.NodeCatalog.Build(
+    typeof(Pipely.Nodes.NodesSetup).Assembly,
+    builder.Configuration[$"{Pipely.Engine.Plugins.PluginOptions.Section}:Path"] ?? new Pipely.Engine.Plugins.PluginOptions().Path);
+builder.Services.AddSingleton(nodeCatalog);
+builder.Services.AddSingleton(nodeCatalog.Registry);
 builder.Services.AddHealthChecks().AddDbContextCheck<Pipely.Infrastructure.Persistence.PipelyDbContext>("sqlite");
 
 var app = builder.Build();
@@ -54,7 +56,8 @@ app.MapGroup("/api/v1")
     .MapExecutions()
     .MapCredentials()
     .MapNodeCatalog()
-    .MapSchedules();
+    .MapSchedules()
+    .MapPlugins();
 
 app.MapHub<ExecutionHub>(ExecutionHub.Path);
 app.MapWebhookTriggers();
