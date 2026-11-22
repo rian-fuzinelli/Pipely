@@ -44,6 +44,14 @@ public sealed class FlowRunner(
         await SaveAsync(cancellationToken);
         await PublishAsync(execution, ExecutionEventKind.Execution, execution.Status.ToString(), cancellationToken: cancellationToken);
 
+        // A plugin removed after publishing: fail clearly before running anything.
+        if (definition.Nodes.FirstOrDefault(n => !registry.Contains(n.Type)) is { } unknown)
+        {
+            execution.Fail($"Unknown node type '{unknown.Type}' in node '{unknown.Name}' (missing plugin?).", clock.GetUtcNow());
+            await FinishAsync(execution);
+            return;
+        }
+
         using var executionTimeout = new CancellationTokenSource(_options.ExecutionTimeout, clock);
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, executionTimeout.Token);
 

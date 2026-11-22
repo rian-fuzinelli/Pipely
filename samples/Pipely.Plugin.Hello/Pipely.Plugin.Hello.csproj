@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Sample plugin. Build, then copy bin/<Configuration>/net10.0/* to <PluginsPath>/Pipely.Plugin.Hello/.
+    The SDK reference is compile-only (Private=false): the host provides Pipely.Sdk at runtime.
+  -->
+  <ItemGroup>
+    <ProjectReference Include="../../src/Pipely.Sdk/Pipely.Sdk.csproj" Private="false" ExcludeAssets="runtime" />
+  </ItemGroup>
+</Project>

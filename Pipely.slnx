@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/samples/">
+    <Project Path="samples/Pipely.Plugin.Hello/Pipely.Plugin.Hello.csproj" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/Pipely.Api/Pipely.Api.csproj" />
     <Project Path="src/Pipely.Application/Pipely.Application.csproj" />

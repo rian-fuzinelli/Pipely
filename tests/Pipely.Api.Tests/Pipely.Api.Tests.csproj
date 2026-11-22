@@ -18,6 +18,13 @@
     <ProjectReference Include="../../src/Pipely.Worker/Pipely.Worker.csproj" Aliases="worker" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="../../samples/Pipely.Plugin.Hello/Pipely.Plugin.Hello.csproj" ReferenceOutputAssembly="false" />
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>HelloPluginDir</_Parameter1>
+      <_Parameter2>$(MSBuildThisFileDirectory)../../samples/Pipely.Plugin.Hello/bin/$(Configuration)/net10.0/</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+  <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>
