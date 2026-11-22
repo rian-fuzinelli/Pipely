@@ -1,0 +1,17 @@
+# HTTPS front door for Pipely (compose profile "proxy"). Caddy obtains and renews the certificate itself.
+{$PIPELY_DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	# API, live updates (WebSockets) and webhooks go straight to the API, so it sees the real client IP.
+	@api path /api/* /hubs/* /hooks/*
+	reverse_proxy @api api:8080
+
+	reverse_proxy web:3000
+}
