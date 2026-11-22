@@ -3,7 +3,7 @@
 > Memória entre sessões. Ao abrir uma nova sessão, leia este arquivo, a [spec.md](spec.md) e o [plan.md](plan.md), e faça checkout da branch da fatia atual.
 > Legenda: `[ ]` pendente · `[~]` em andamento · `[x]` feita.
 
-**Branch atual:** `feat/triggers-scheduling` (base: `develop`)
+**Branch atual:** `feat/plugins` (empilhada sobre `feat/triggers-scheduling`, cujo PR ainda não foi aberto) (base: `develop`)
 
 > Regras: tarefa ≤ ~1h; build, lint e testes verdes antes do `[x]`; checagem de KISS/YAGNI/DRY/SoC; **1 tarefa = 1 commit** (conventional commit, em inglês). Cada fatia termina com o fechamento: CI verde → push → rascunho de PR → pausa para aprovação.
 
