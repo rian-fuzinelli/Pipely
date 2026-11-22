@@ -29,7 +29,7 @@ public sealed class FolderWatcherTests : IAsyncLifetime
         var ct = TestContext.Current.CancellationToken;
         var flowId = await _h.CreateFlowAsync("trigger.folder", new { path = _dir, filter = "*.csv" });
         await ((IHostedService)Watcher).StartAsync(ct);
-        await Task.Delay(400, ct); // first sync
+        await WaitUntilWatchingAsync(flowId); // files present before the watch starts are baseline, not "created"
 
         var file = Path.Combine(_dir, "report.csv");
         for (var i = 0; i < 5; i++)
@@ -78,6 +78,20 @@ public sealed class FolderWatcherTests : IAsyncLifetime
         await Watcher.SyncOnceAsync(ct);
 
         Assert.False(Watcher.Errors.ContainsKey(flowId));
+    }
+
+    private async Task WaitUntilWatchingAsync(Guid flowId)
+    {
+        var deadline = DateTimeOffset.UtcNow.AddSeconds(15);
+        while (!(Watcher.Errors.TryGetValue(flowId, out var error) && error is null))
+        {
+            if (DateTimeOffset.UtcNow > deadline)
+            {
+                throw new TimeoutException("The folder watch was never attached.");
+            }
+
+            await Task.Delay(50, TestContext.Current.CancellationToken);
+        }
     }
 
     private async Task<Execution> WaitForSingleAsync(Guid flowId)
