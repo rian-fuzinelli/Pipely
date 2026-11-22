@@ -26,6 +26,9 @@ public static class PluginLoader
     public static IReadOnlyList<PluginInfo> LoadAll(string pluginsPath, NodeRegistry registry)
     {
         ArgumentNullException.ThrowIfNull(registry);
+
+        // AssemblyLoadContext only accepts absolute paths; a relative Plugins:Path resolves against the working directory.
+        pluginsPath = System.IO.Path.GetFullPath(pluginsPath);
         if (!System.IO.Directory.Exists(pluginsPath))
         {
             return [];
