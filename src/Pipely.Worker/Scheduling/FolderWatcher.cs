@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.IO.Enumeration;
 using System.Text.Json.Nodes;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Pipely.Application.Abstractions;
 using Pipely.Application.Executions;
@@ -36,6 +37,9 @@ public sealed partial class FolderWatcher(
     public const string TriggerType = "trigger.folder";
     private static readonly TimeSpan Tick = TimeSpan.FromMilliseconds(100);
     private readonly ConcurrentDictionary<Guid, Watch> _watches = new();
+
+    /// <summary>Last error written to each flow's <c>TriggerError</c>, so the database is only touched on change.</summary>
+    private readonly Dictionary<Guid, string?> _reported = [];
 
     /// <summary>Current watch state per flow, for diagnostics and tests.</summary>
     public IReadOnlyDictionary<Guid, string?> Errors => _watches.ToDictionary(kv => kv.Key, kv => kv.Value.Error);
@@ -74,11 +78,9 @@ public sealed partial class FolderWatcher(
 
     public async Task SyncOnceAsync(CancellationToken ct)
     {
-        List<ActiveTrigger> active;
-        await using (var scope = scopes.CreateAsyncScope())
-        {
-            active = await TriggerLookup.FindAsync(scope.ServiceProvider.GetRequiredService<IPipelyDbContext>(), TriggerType, ct);
-        }
+        await using var scope = scopes.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<IPipelyDbContext>();
+        var active = await TriggerLookup.FindAsync(db, TriggerType, ct);
 
         var desired = active.ToDictionary(a => a.FlowId);
         foreach (var flowId in _watches.Keys.Where(id => !desired.ContainsKey(id)))
@@ -107,6 +109,31 @@ public sealed partial class FolderWatcher(
             if (watch.Error is { } error)
             {
                 LogWatchFailed(trigger.FlowName, settings.Path, error);
+            }
+        }
+
+        await ReportErrorsAsync(db, ct);
+    }
+
+    /// <summary>Mirrors each watch's error to its flow so the UI can show it; clears it when the watch stops.</summary>
+    private async Task ReportErrorsAsync(IPipelyDbContext db, CancellationToken ct)
+    {
+        var current = _watches.ToDictionary(kv => kv.Key, kv => kv.Value.Error);
+        var changes = current.Where(kv => !_reported.TryGetValue(kv.Key, out var last) || last != kv.Value)
+            .Concat(_reported.Keys.Where(id => !current.ContainsKey(id)).Select(id => KeyValuePair.Create(id, (string?)null)))
+            .ToList();
+
+        foreach (var (flowId, error) in changes)
+        {
+            var message = error is { Length: > 1000 } ? error[..1000] : error;
+            await db.Flows.Where(f => f.Id == flowId).ExecuteUpdateAsync(u => u.SetProperty(f => f.TriggerError, message), ct);
+            if (current.ContainsKey(flowId))
+            {
+                _reported[flowId] = error;
+            }
+            else
+            {
+                _reported.Remove(flowId);
             }
         }
     }

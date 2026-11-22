@@ -15,6 +15,7 @@ internal sealed class FlowConfiguration : IEntityTypeConfiguration<Flow>
         b.Property(f => f.Name).HasMaxLength(200).IsRequired();
         b.PrimitiveCollection(f => f.Tags);
         b.Property(f => f.DraftDefinitionJson).IsRequired();
+        b.Property(f => f.TriggerError).HasMaxLength(1000);
         // No FK on CurrentVersionId: Flow <-> FlowVersion would be a cycle EF cannot insert in one SaveChanges.
         // Integrity is kept by Flow.Publish, which only points at a version it just created.
         b.HasIndex(f => f.Name);
