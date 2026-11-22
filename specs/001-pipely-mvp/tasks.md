@@ -3,7 +3,7 @@
 > Memória entre sessões. Ao abrir uma nova sessão, leia este arquivo, a [spec.md](spec.md) e o [plan.md](plan.md), e faça checkout da branch da fatia atual.
 > Legenda: `[ ]` pendente · `[~]` em andamento · `[x]` feita.
 
-**Branch atual:** `feat/web-editor` (empilhada sobre `feat/plugins` (PR #6), que está sobre `feat/triggers-scheduling` (PR #5))
+**Branch atual:** `feat/reference-flows` (base: `main`)
 
 > Regras: tarefa ≤ ~1h; build, lint e testes verdes antes do `[x]`; checagem de KISS/YAGNI/DRY/SoC; **1 tarefa = 1 commit** (conventional commit, em inglês). Cada fatia termina com o fechamento: CI verde → push → rascunho de PR → pausa para aprovação.
 
@@ -85,18 +85,20 @@
 - [x] Histórico de execuções (filtros) e detalhe (entrada/saída por nó, logs, reexecutar do ponto de falha) — pronto quando: teste Playwright reexecuta uma execução que falhou.
 - [x] Telas de agendamentos, credenciais, usuários e configurações (retenção) — pronto quando: testes Playwright básicos passam.
 - [x] Web no docker-compose — pronto quando: `docker compose up` serve a UI completa.
-- [~] Fechamento da fatia.
+- [x] Fechamento da fatia.
 
 Notas: componentes de UI próprios com Tailwind (sem o CLI do shadcn). SignalR passa pelo proxy do Next via SSE/long polling, e o editor também consulta a execução a cada 1 s até terminar, porque execuções rápidas terminam antes da inscrição. Publicar valida o grafo (gatilho, ciclos, retry, timeout, tipos, cron), não os parâmetros obrigatórios. Playwright roda contra uma stack nova (`PIPELY_BASE_URL`); ainda não está no CI.
 
 ## Fatia 7 — `feat/reference-flows`
 
-- [ ] E2E FR1 (pasta → renomear → Discord com fake) — pronto quando: teste Playwright e o histórico passam.
-- [ ] E2E FR2 (cron → HTTP → If → Email/CSV, com SMTP fake e servidor HTTP fake) — pronto quando: os dois ramos são validados.
-- [ ] E2E FR3 (webhook → Set → Script Python → webhook de saída) — pronto quando: o payload final é validado.
-- [ ] Medir p95 do início de execução manual < 2 s — pronto quando: o resultado do benchmark está registrado no PR.
-- [ ] README (instalação, backup, riscos de segurança de scripts e plugins) — pronto quando: revisado.
-- [ ] Fechamento da fatia.
+- [x] E2E FR1 (pasta → renomear → Discord com fake) — pronto quando: teste Playwright e o histórico passam.
+- [x] E2E FR2 (cron → HTTP → If → Email/CSV, com SMTP fake e servidor HTTP fake) — pronto quando: os dois ramos são validados.
+- [x] E2E FR3 (webhook → Set → Script Python → webhook de saída) — pronto quando: o payload final é validado.
+- [x] Medir p95 do início de execução manual < 2 s — pronto quando: o resultado do benchmark está registrado no PR.
+- [x] README (instalação, backup, riscos de segurança de scripts e plugins) — pronto quando: revisado.
+- [~] Fechamento da fatia.
+
+Notas: serviços externos falsos em `docker-compose.e2e.yml` (gravador HTTP + Mailpit). FR2 roda pelo botão Executar em vez de esperar o cron; o agendamento é conferido na tela de agendamentos. Benchmark: p95 de 19 ms (sem limite) e 23 ms (API, Worker e RabbitMQ com 1 CPU e 512 MB). Achado: `Plugins:Path` relativo não carregava plugins nos containers — corrigido. O Playwright ainda não roda no CI.
 
 ## Concluídas
 

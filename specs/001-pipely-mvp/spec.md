@@ -9,9 +9,9 @@ Usuários avançados, desenvolvedores e pequenas empresas repetem tarefas manuai
 ## Critérios de aceite (verificáveis)
 
 **Fluxos-referência (definição de "MVP pronto")** — cada um criado só pela UI, executado de ponta a ponta, com histórico e logs consultáveis:
-- [ ] **FR1** Gatilho Pasta (arquivo novo em `/inbox`) → Arquivo (renomear para `{{data}}_{{nome}}` e mover) → Notificação Discord.
-- [ ] **FR2** Gatilho Cron (`*/15 * * * *`) → HTTP GET → If (status ≠ 200) → Email; senão → CSV (anexar linha em `log.csv`).
-- [ ] **FR3** Gatilho Webhook (POST) → Set (mapear campos) → Script (Python/PowerShell/Bash) → Webhook de saída.
+- [x] **FR1** Gatilho Pasta (arquivo novo em `/inbox`) → Arquivo (renomear para `{{data}}_{{nome}}` e mover) → Notificação Discord.
+- [x] **FR2** Gatilho Cron (`*/15 * * * *`) → HTTP GET → If (status ≠ 200) → Email; senão → CSV (anexar linha em `log.csv`).
+- [x] **FR3** Gatilho Webhook (POST) → Set (mapear campos) → Script (Python/PowerShell/Bash) → Webhook de saída.
 
 **Editor visual (Next.js)**
 - [ ] Canvas com pan/zoom, paleta de nós por categoria com busca, arrastar nó, conectar portas, apagar nó/aresta.
