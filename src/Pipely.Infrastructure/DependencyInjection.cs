@@ -36,9 +36,18 @@ public static class DependencyInjection
     /// </summary>
     public static IServiceCollection AddPipelyCredentials(this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddDataProtection()
+        var dataProtection = services.AddDataProtection()
             .SetApplicationName("Pipely")
             .PersistKeysToFileSystem(new DirectoryInfo(configuration["DataProtection:KeysPath"] ?? "data/keys"));
+
+        // Optional: encrypt the key ring at rest with a certificate (PFX). Without it, keys are stored in plain XML and
+        // ASP.NET logs a warning; anyone who can read the data volume could then decrypt saved credentials.
+        if (configuration["DataProtection:CertificatePath"] is { Length: > 0 } certificatePath)
+        {
+            var certificate = System.Security.Cryptography.X509Certificates.X509CertificateLoader.LoadPkcs12FromFile(
+                certificatePath, configuration["DataProtection:CertificatePassword"]);
+            dataProtection.ProtectKeysWithCertificate(certificate);
+        }
         services.AddSingleton<CredentialProtector>();
         services.AddScoped<ICredentialVault, DataProtectionCredentialVault>();
         return services;
