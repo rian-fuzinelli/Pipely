@@ -492,3 +492,4 @@ data/
 *.db-wal
 watch/
 artifacts/
+!.env.example
