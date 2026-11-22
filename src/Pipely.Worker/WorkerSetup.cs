@@ -32,6 +32,8 @@ public static class WorkerSetup
         services.AddScoped<FlowRunner>();
         services.AddScoped<ExecutionStarter>();
         services.AddHostedService<ExecutionConsumer>();
+        services.Configure<HeartbeatOptions>(configuration.GetSection(HeartbeatOptions.Section));
+        services.AddHostedService<Heartbeat>();
 
         // Triggers: schedules (Quartz, in-memory, rebuilt from flows) and folder watchers.
         services.Configure<TriggerSyncOptions>(configuration.GetSection(TriggerSyncOptions.Section));
