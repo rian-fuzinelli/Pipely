@@ -12,6 +12,8 @@ const nextConfig: NextConfig = {
     return [
       { source: "/api/:path*", destination: `${apiUrl}/api/:path*` },
       { source: "/hubs/:path*", destination: `${apiUrl}/hubs/:path*` },
+      // Incoming webhook triggers: the API port is local-only, so the UI's port is the public entry point.
+      { source: "/hooks/:path*", destination: `${apiUrl}/hooks/:path*` },
     ];
   },
 };

@@ -10,7 +10,6 @@ import { admin, ensureAdmin, login } from "./helpers";
  */
 const fakesUrl = process.env.PIPELY_FAKES_URL ?? "http://localhost:4100";
 const mailpitUrl = process.env.PIPELY_MAILPIT_URL ?? "http://localhost:8125";
-const apiUrl = process.env.PIPELY_API_URL ?? "http://localhost:8080";
 /** Host folder mounted at /watch in the Worker (PIPELY_WATCH_DIR). */
 const watchDir = resolve(process.env.PIPELY_WATCH_DIR ?? "../watch");
 
@@ -194,7 +193,7 @@ test("FR3: webhook → Set → Python script → outgoing webhook", async ({ pag
   await flow.saveAndPublish();
   await flow.activate();
 
-  const res = await request.post(`${apiUrl}/hooks/${flow.flowId}/orders`, { data: { customer: "Ada", qty: 3, price: 2.5, ignored: true } });
+  const res = await request.post(`/hooks/${flow.flowId}/orders` /* through the UI port, as external callers do */, { data: { customer: "Ada", qty: 3, price: 2.5, ignored: true } });
   expect(res.status()).toBe(202);
 
   const payload = await waitFor(async () => {

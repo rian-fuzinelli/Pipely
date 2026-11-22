@@ -24,10 +24,14 @@ Open <http://localhost:3000>. The first visit asks you to create the Admin accou
 
 | Service | Port | What it is |
 |---|---|---|
-| `web` | 3000 (`PIPELY_WEB_PORT`) | The UI. It proxies `/api` and `/hubs` to the API. |
-| `api` | 8080 | REST API, live updates (SignalR) and incoming webhooks at `/hooks/{flowId}/{path}`. |
+| `web` | 3000 (`PIPELY_WEB_PORT`) | The UI and the single entry point: it forwards `/api`, `/hubs` and `/hooks` to the API. |
+| `api` | 8080, localhost only | REST API, live updates (SignalR) and incoming webhooks at `/hooks/{flowId}/{path}`. |
 | `worker` | — | Runs executions, cron schedules, folder triggers and history cleanup. |
-| `rabbitmq` | 5672, 15672 | Execution queue and progress events. |
+| `rabbitmq` | 5672, 15672, localhost only | Execution queue and progress events. |
+| `caddy` | 80, 443 (profile `proxy`) | Optional HTTPS front door; see [HTTPS](#https). |
+
+Every service has a health check, and `docker compose ps` shows `healthy` once it's ready. Webhook URLs use the
+UI's address, e.g. `http://your-host:3000/hooks/<flowId>/orders`.
 
 ### Folders
 
@@ -74,8 +78,31 @@ Settings are read from `appsettings.json` and environment variables (`Section__K
 | `Engine__ExecutionTimeout` | `00:30:00` | Per execution. |
 | `Triggers__SyncInterval` | `00:00:15` | How often the Worker picks up activated or changed triggers. |
 | `Plugins__Path` | `plugins` | |
+| `RateLimits__AuthPerMinute` | `10` | Login and setup requests per client IP. |
+| `RateLimits__WebhooksPerMinute` | `120` | Webhook requests per client IP. |
+| `ForwardedHeaders__Enabled` | `false` | Trust `X-Forwarded-*`; set through `PIPELY_TRUST_PROXY`. |
+| `DataProtection__CertificatePath` | empty | PFX that encrypts the key ring; set through `PIPELY_KEYS_CERT`. |
 
 History retention (30 days by default) is set in **Settings** by an Admin.
+
+## HTTPS
+
+The `proxy` profile adds [Caddy](https://caddyserver.com), which obtains and renews a certificate automatically.
+Point a DNS name at the host, open ports 80 and 443, and add to `.env`:
+
+```bash
+PIPELY_DOMAIN=pipely.example.com
+PIPELY_TRUST_PROXY=true      # the API trusts X-Forwarded-* from Caddy: real client IPs, Secure cookies
+PIPELY_WEB_BIND=127.0.0.1    # Caddy becomes the only way in
+```
+
+```bash
+docker compose --profile proxy up -d
+```
+
+Caddy sends `/api`, `/hubs` and `/hooks` straight to the API (WebSockets included) and everything else to the
+UI, and adds HSTS. Set `PIPELY_TRUST_PROXY=true` only when a proxy you control is in front; otherwise a client
+could spoof its IP through `X-Forwarded-For`.
 
 ## Backup and restore
 
@@ -91,18 +118,37 @@ docker compose start api worker
 To restore, stop `api` and `worker`, extract the archive into the volume the same way (`tar xzf`), and start
 them again. Your flow folders (`PIPELY_WATCH_DIR`) and plugins live on the host; back them up separately.
 
+### Encrypting the keys
+
+By default the Data Protection keys are plain XML in the volume, and ASP.NET logs a warning about it. To encrypt
+them with a certificate, create one and keep it **outside** the data volume and its backups:
+
+```bash
+mkdir -p secrets
+openssl req -x509 -newkey rsa:3072 -nodes -days 3650 -subj "/CN=Pipely keys" -keyout secrets/keys.key -out secrets/keys.crt
+openssl pkcs12 -export -inkey secrets/keys.key -in secrets/keys.crt -out secrets/keys.pfx -passout pass:<choose-one>
+rm secrets/keys.key secrets/keys.crt
+```
+
+Then set `PIPELY_KEYS_CERT=/app/secrets/keys.pfx` and `PIPELY_KEYS_CERT_PASSWORD` in `.env` and restart. Keys
+created from then on are encrypted; restoring a backup now needs the volume **and** `keys.pfx`. Keys created
+before you turned this on stay readable in plain XML until they expire (90 days).
+
 ## Security
 
 - **Scripts and plugins run with the Worker's privileges.** A Script node can do anything the Worker container
   can: read `/watch`, reach the network, and read the database in `/app/data`. Give Editor access only to people
   you would trust with a shell on that host, and install only plugins you trust.
-- **Credentials** are encrypted at rest with ASP.NET Data Protection and never returned by the API. The keys are
-  stored unencrypted in `/app/data/keys`, so protect that volume and its backups.
-- **No TLS built in.** Put a reverse proxy (Caddy, nginx, Traefik) in front of `web` and `api` for HTTPS before
-  exposing Pipely beyond your network. The auth cookie is `HttpOnly` and `SameSite=Strict`.
+- **Credentials** are encrypted with ASP.NET Data Protection and never returned by the API. Encrypt the keys
+  themselves with a certificate ([Encrypting the keys](#encrypting-the-keys)), or protect the volume and its backups.
+- **Use HTTPS** before exposing Pipely beyond your network ([HTTPS](#https)). The auth cookie is `HttpOnly`,
+  `SameSite=Strict`, and `Secure` behind the proxy.
+- **Rate limits per client IP:** login and setup allow 10 requests a minute, and webhooks 120; above that the
+  API answers 429. Change them with `RateLimits__AuthPerMinute` and `RateLimits__WebhooksPerMinute`. Accounts
+  are also locked for a few minutes after 5 wrong passwords.
 - **Webhooks** are public by URL. Set the trigger's optional **Token** to require an `X-Pipely-Token` header.
-- **RabbitMQ:** `.env` must set `RABBITMQ_PASSWORD`; compose refuses to start without it. Don't publish ports
-  5672 and 15672 beyond localhost in production.
+- **Internal ports:** the API and RabbitMQ listen on localhost only. `.env` must set `RABBITMQ_PASSWORD`;
+  compose refuses to start without it.
 
 ## Development
 
