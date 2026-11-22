@@ -3,7 +3,7 @@ name: pipely
 x-pipely-env: &pipely-env
   ConnectionStrings__Pipely: "Data Source=/app/data/pipely.db;Default Timeout=5"
   DataProtection__KeysPath: /app/data/keys
-  RabbitMq__ConnectionString: "amqp://${RABBITMQ_USER:-pipely}:${RABBITMQ_PASSWORD:-pipely}@rabbitmq:5672"
+  RabbitMq__ConnectionString: "amqp://${RABBITMQ_USER:-pipely}:${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in .env (see .env.example)}@rabbitmq:5672"
 
 services:
   api:
@@ -53,7 +53,7 @@ services:
       - "15672:15672"
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-pipely}
-      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-pipely}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in .env (see .env.example)}
     volumes:
       - rabbitmq-data:/var/lib/rabbitmq
     healthcheck:
