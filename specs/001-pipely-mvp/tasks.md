@@ -3,7 +3,7 @@
 > Memória entre sessões. Ao abrir uma nova sessão, leia este arquivo, a [spec.md](spec.md) e o [plan.md](plan.md), e faça checkout da branch da fatia atual.
 > Legenda: `[ ]` pendente · `[~]` em andamento · `[x]` feita.
 
-**Branch atual:** `feat/reference-flows` (base: `main`)
+**Branch atual:** — (MVP concluído; todas as fatias em `main`)
 
 > Regras: tarefa ≤ ~1h; build, lint e testes verdes antes do `[x]`; checagem de KISS/YAGNI/DRY/SoC; **1 tarefa = 1 commit** (conventional commit, em inglês). Cada fatia termina com o fechamento: CI verde → push → rascunho de PR → pausa para aprovação.
 
@@ -63,7 +63,7 @@
 - [x] API de agendamentos (próximas execuções, pausar/retomar) — pronto quando: testes passam. _Pausar/retomar = desativar/ativar o fluxo._
 - [x] `RetentionJob` diário (padrão 30 dias, configurável pelo Admin) — pronto quando: teste remove só os registros antigos.
 - [x] Worker no docker-compose (volumes `data/` e `watch/`) — pronto quando: `docker compose up` roda um fluxo cron.
-- [~] Fechamento da fatia.
+- [x] Fechamento da fatia.
 
 ## Fatia 5 — `feat/plugins`
 
@@ -71,7 +71,7 @@
 - [x] Plugin de exemplo `samples/Pipely.Plugin.Hello` — pronto quando: aparece no catálogo e executa num fluxo.
 - [x] Validação de fluxo com nó de plugin ausente (bloqueia publicar/ativar; execução falha com "nó desconhecido") — pronto quando: testes passam. _Publicar já bloqueava desde a Fatia 3; ativar só é possível depois de publicar. A execução agora falha antes de rodar qualquer nó._
 - [x] Empacotar o SDK como NuGet e documentar em `docs/plugins.md` — pronto quando: `dotnet pack` gera o `.nupkg`.
-- [~] Fechamento da fatia.
+- [x] Fechamento da fatia.
 
 ## Fatia 6 — `feat/web-editor`
 
@@ -96,9 +96,9 @@ Notas: componentes de UI próprios com Tailwind (sem o CLI do shadcn). SignalR p
 - [x] E2E FR3 (webhook → Set → Script Python → webhook de saída) — pronto quando: o payload final é validado.
 - [x] Medir p95 do início de execução manual < 2 s — pronto quando: o resultado do benchmark está registrado no PR.
 - [x] README (instalação, backup, riscos de segurança de scripts e plugins) — pronto quando: revisado.
-- [~] Fechamento da fatia.
+- [x] Fechamento da fatia.
 
-Notas: serviços externos falsos em `docker-compose.e2e.yml` (gravador HTTP + Mailpit). FR2 roda pelo botão Executar em vez de esperar o cron; o agendamento é conferido na tela de agendamentos. Benchmark: p95 de 19 ms (sem limite) e 23 ms (API, Worker e RabbitMQ com 1 CPU e 512 MB). Achado: `Plugins:Path` relativo não carregava plugins nos containers — corrigido. O Playwright ainda não roda no CI.
+Notas: serviços externos falsos em `docker-compose.e2e.yml` (gravador HTTP + Mailpit). FR2 roda pelo botão Executar em vez de esperar o cron; o agendamento é conferido na tela de agendamentos. Benchmark: p95 de 19 ms (sem limite) e 23 ms (API, Worker e RabbitMQ com 1 CPU e 512 MB). Achado: `Plugins:Path` relativo não carregava plugins nos containers — corrigido. O Playwright e o benchmark rodam no job `e2e` do CI.
 
 ## Concluídas
 
