@@ -18,6 +18,13 @@ public sealed class PipelyApiFactory(string? rabbitConnectionString = null, stri
 
     public string ConnectionString => $"Data Source={_dbPath};Pooling=False;Default Timeout=5";
 
+    /// <summary>Extra configuration. Rate limits are lifted by default: tests sign in far more often than people do.</summary>
+    public Dictionary<string, string> Settings { get; } = new()
+    {
+        ["RateLimits:AuthPerMinute"] = "100000",
+        ["RateLimits:WebhooksPerMinute"] = "100000",
+    };
+
     public string RabbitConnectionString { get; } = rabbitConnectionString ?? "amqp://guest:guest@127.0.0.1:1";
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -25,6 +32,10 @@ public sealed class PipelyApiFactory(string? rabbitConnectionString = null, stri
         builder.UseSetting("ConnectionStrings:Pipely", ConnectionString);
         builder.UseSetting("RabbitMq:ConnectionString", RabbitConnectionString);
         builder.UseSetting("Plugins:Path", pluginsPath ?? Path.Combine(Path.GetTempPath(), "pipely-no-plugins"));
+        foreach (var (key, value) in Settings)
+        {
+            builder.UseSetting(key, value);
+        }
     }
 
     public HttpClient NewClient() => CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = true });

@@ -494,3 +494,4 @@ watch/
 artifacts/
 !.env.example
 /plugins/
+/secrets/

@@ -3,6 +3,9 @@ name: pipely
 x-pipely-env: &pipely-env
   ConnectionStrings__Pipely: "Data Source=/app/data/pipely.db;Default Timeout=5"
   DataProtection__KeysPath: /app/data/keys
+  # Optional: encrypt the key ring at rest (see README, "Encrypting the keys"). Empty = plain XML.
+  DataProtection__CertificatePath: ${PIPELY_KEYS_CERT:-}
+  DataProtection__CertificatePassword: ${PIPELY_KEYS_CERT_PASSWORD:-}
   RabbitMq__ConnectionString: "amqp://${RABBITMQ_USER:-pipely}:${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in .env (see .env.example)}@rabbitmq:5672"
 
 services:
@@ -11,11 +14,23 @@ services:
       context: .
       dockerfile: src/Pipely.Api/Dockerfile
     ports:
-      - "8080:8080"
-    environment: *pipely-env
+      # Local only: the UI and the optional Caddy proxy reach the API over the compose network.
+      - "127.0.0.1:8080:8080"
+    environment:
+      <<: *pipely-env
+      # Trust X-Forwarded-* only behind the bundled Caddy (or another proxy you control).
+      ForwardedHeaders__Enabled: ${PIPELY_TRUST_PROXY:-false}
     volumes:
       - pipely-data:/app/data
       - ${PIPELY_PLUGINS_DIR:-./plugins}:/app/plugins:ro
+      - ${PIPELY_SECRETS_DIR:-./secrets}:/app/secrets:ro
+    healthcheck:
+      # The image has no curl; bash's /dev/tcp is enough for one HTTP request.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /health HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q ' 200 ' <&3"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
     depends_on:
       rabbitmq:
         condition: service_healthy
@@ -24,7 +39,9 @@ services:
     build:
       context: .
       dockerfile: src/Pipely.Worker/Dockerfile
-    environment: *pipely-env
+    environment:
+      <<: *pipely-env
+      Worker__Heartbeat__Path: /tmp/pipely-worker.alive
     volumes:
       # Same volume as the API: shared SQLite file and Data Protection keys.
       - pipely-data:/app/data
@@ -32,11 +49,20 @@ services:
       - ${PIPELY_WATCH_DIR:-./watch}:/watch
       # Node plugins; the API reads the same folder to list them in the catalog.
       - ${PIPELY_PLUGINS_DIR:-./plugins}:/app/plugins:ro
+      - ${PIPELY_SECRETS_DIR:-./secrets}:/app/secrets:ro
+    healthcheck:
+      # Touched every 15 s while the Worker can reach the database.
+      test: ["CMD-SHELL", "find /tmp/pipely-worker.alive -mmin -1 | grep -q ."]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
     depends_on:
       rabbitmq:
         condition: service_healthy
+      # The API applies database migrations before it reports healthy.
       api:
-        condition: service_started
+        condition: service_healthy
 
   web:
     build:
@@ -44,16 +70,23 @@ services:
       args:
         PIPELY_API_URL: http://api:8080
     ports:
-      - "${PIPELY_WEB_PORT:-3000}:3000"
+      # Set PIPELY_WEB_BIND=127.0.0.1 when the Caddy proxy is the only way in.
+      - "${PIPELY_WEB_BIND:-0.0.0.0}:${PIPELY_WEB_PORT:-3000}:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/login').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
     depends_on:
       api:
-        condition: service_started
+        condition: service_healthy
 
   rabbitmq:
     image: rabbitmq:4-management
     ports:
-      - "5672:5672"
-      - "15672:15672"
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-pipely}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in .env (see .env.example)}
@@ -65,6 +98,29 @@ services:
       timeout: 5s
       retries: 10
 
+  # HTTPS with an automatic certificate: `docker compose --profile proxy up -d`. Needs PIPELY_DOMAIN pointing at
+  # this host and ports 80/443 open. Also set PIPELY_TRUST_PROXY=true and PIPELY_WEB_BIND=127.0.0.1.
+  caddy:
+    image: caddy:2.10-alpine
+    profiles: [proxy]
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      PIPELY_DOMAIN: ${PIPELY_DOMAIN:-localhost}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      web:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+
 volumes:
   pipely-data:
   rabbitmq-data:
+  caddy-data:
+  caddy-config:
