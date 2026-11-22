@@ -144,6 +144,7 @@ public static class FlowEndpoints
             .Select(n => new FlowValidationError(n.Id, $"Unknown node type '{n.Type}' (missing plugin?)."))
             .Concat(definition.Validate(NodeTypes.IsTrigger))
             .Concat(InvalidSchedules(definition))
+            .Concat(ParameterValidator.Validate(definition, registry))
             .ToList();
         if (errors.Count > 0)
         {
