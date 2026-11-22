@@ -59,12 +59,13 @@ function Field({ name, schema, required, value, onChange, disabled }: {
   );
   const help = schema.description && <p className="mt-1 text-[11px] text-zinc-500">{schema.description}</p>;
   const id = `param-${name}`;
+  const title = schema.title ?? name;
 
   if (schema.enum && !isExpression(value)) {
     return (
       <label className="block" htmlFor={id}>
         {label}
-        <Select id={id} value={String(value ?? "")} onChange={(e) => onChange(e.target.value || undefined)} disabled={disabled}>
+        <Select id={id} aria-label={title} value={String(value ?? "")} onChange={(e) => onChange(e.target.value || undefined)} disabled={disabled}>
           <option value="">—</option>
           {schema.enum.map((o) => <option key={String(o)} value={String(o)}>{String(o)}</option>)}
         </Select>
@@ -76,14 +77,14 @@ function Field({ name, schema, required, value, onChange, disabled }: {
   if (type === "boolean" && !isExpression(value)) {
     return (
       <label className="flex items-center gap-2 text-sm text-zinc-300" htmlFor={id}>
-        <input id={id} type="checkbox" checked={value === true} onChange={(e) => onChange(e.target.checked)} disabled={disabled} />
+        <input id={id} aria-label={title} type="checkbox" checked={value === true} onChange={(e) => onChange(e.target.checked)} disabled={disabled} />
         {schema.title ?? name}
       </label>
     );
   }
 
   if (type === "object" || type === "array") {
-    return <JsonField id={id} label={label} help={help} value={value} onChange={onChange} disabled={disabled} />;
+    return <JsonField id={id} title={title} label={label} help={help} value={value} onChange={onChange} disabled={disabled} />;
   }
 
   const multiline = schema.format === "textarea" || schema.format === "code" || ["body", "script", "code", "content", "message", "text"].includes(name);
@@ -99,17 +100,17 @@ function Field({ name, schema, required, value, onChange, disabled }: {
     <label className="block" htmlFor={id}>
       {label}
       {multiline ? (
-        <Textarea id={id} rows={5} value={text} onChange={(e) => onChange(e.target.value)} disabled={disabled} />
+        <Textarea id={id} aria-label={title} rows={5} value={text} onChange={(e) => onChange(e.target.value)} disabled={disabled} />
       ) : (
-        <Input id={id} value={text} placeholder={schema.default !== undefined ? String(schema.default) : undefined} onChange={(e) => onChange(parse(e.target.value))} disabled={disabled} />
+        <Input id={id} aria-label={title} value={text} placeholder={schema.default !== undefined ? String(schema.default) : undefined} onChange={(e) => onChange(parse(e.target.value))} disabled={disabled} />
       )}
       {help}
     </label>
   );
 }
 
-function JsonField({ id, label, help, value, onChange, disabled }: {
-  id: string; label: React.ReactNode; help: React.ReactNode; value: unknown; onChange: (v: unknown) => void; disabled?: boolean;
+function JsonField({ id, title, label, help, value, onChange, disabled }: {
+  id: string; title: string; label: React.ReactNode; help: React.ReactNode; value: unknown; onChange: (v: unknown) => void; disabled?: boolean;
 }) {
   const [text, setText] = useState(() => (value === undefined ? "" : JSON.stringify(value, null, 2)));
   const [invalid, setInvalid] = useState(false);
@@ -119,6 +120,7 @@ function JsonField({ id, label, help, value, onChange, disabled }: {
       {label}
       <Textarea
         id={id}
+        aria-label={title}
         rows={4}
         value={text}
         disabled={disabled}

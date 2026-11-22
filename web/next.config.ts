@@ -6,6 +6,8 @@ const apiUrl = process.env.PIPELY_API_URL ?? "http://localhost:5160";
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  // Compression buffers the proxied SignalR event stream (SSE).
+  compress: false,
   async rewrites() {
     return [
       { source: "/api/:path*", destination: `${apiUrl}/api/:path*` },
