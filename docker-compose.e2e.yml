@@ -1,6 +1,11 @@
 # Adds fake external services for the reference-flow E2E tests:
 #   docker compose -f docker-compose.yml -f docker-compose.e2e.yml up -d --build
 services:
+  api:
+    environment:
+      # The suite signs in many times a minute from one IP.
+      RateLimits__AuthPerMinute: "1000"
+
   worker:
     environment:
       # Bind mounts from Windows/macOS hosts don't deliver file events; rescan often instead.
