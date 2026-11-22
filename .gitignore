@@ -491,4 +491,5 @@ data/
 *.db-shm
 *.db-wal
 watch/
+artifacts/
 !.env.example
