@@ -6,6 +6,7 @@ using Pipely.Api.Features.Hooks;
 using Pipely.Api.Features.Nodes;
 using Pipely.Api.Features.Schedules;
 using Pipely.Api.Features.Users;
+using Pipely.Api.Hosting;
 using Pipely.Infrastructure;
 using Pipely.Infrastructure.Identity;
 using Serilog;
@@ -19,6 +20,7 @@ builder.Services.AddSerilog((services, config) => config
     .WriteTo.Console(new Serilog.Formatting.Compact.RenderedCompactJsonFormatter()));
 
 builder.Services.AddProblemDetails();
+builder.Services.AddPipelyHardening(builder.Configuration);
 builder.Services.ConfigureHttpJsonOptions(o =>
     o.SerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter()));
 builder.Services.AddSingleton(TimeProvider.System);
@@ -41,6 +43,7 @@ var app = builder.Build();
 
 await app.Services.MigratePipelyDatabaseAsync();
 
+app.UsePipelyHardening();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseSerilogRequestLogging();

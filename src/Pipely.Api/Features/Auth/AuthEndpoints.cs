@@ -23,8 +23,8 @@ public static class AuthEndpoints
                 new SetupStatus(!await users.Users.AnyAsync(ct)))
             .AllowAnonymous();
 
-        auth.MapPost("/setup", SetupAsync).AllowAnonymous();
-        auth.MapPost("/login", LoginAsync).AllowAnonymous();
+        auth.MapPost("/setup", SetupAsync).AllowAnonymous().RequireRateLimiting(Hosting.Hardening.AuthPolicy);
+        auth.MapPost("/login", LoginAsync).AllowAnonymous().RequireRateLimiting(Hosting.Hardening.AuthPolicy);
 
         auth.MapPost("/logout", async (SignInManager<AppUser> signIn) =>
         {
