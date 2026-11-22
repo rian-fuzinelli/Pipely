@@ -2,7 +2,9 @@ using Pipely.Api.Features.Auth;
 using Pipely.Api.Features.Credentials;
 using Pipely.Api.Features.Executions;
 using Pipely.Api.Features.Flows;
+using Pipely.Api.Features.Hooks;
 using Pipely.Api.Features.Nodes;
+using Pipely.Api.Features.Schedules;
 using Pipely.Api.Features.Users;
 using Pipely.Infrastructure;
 using Pipely.Infrastructure.Identity;
@@ -23,6 +25,7 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddPipelyPersistence(builder.Configuration);
 builder.Services.AddPipelyIdentity();
 builder.Services.AddPipelyMessaging(builder.Configuration);
+builder.Services.AddScoped<Pipely.Application.Executions.ExecutionStarter>();
 builder.Services.AddSignalR().AddJsonProtocol(o =>
     o.PayloadSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter()));
 builder.Services.AddHostedService<ExecutionEventRelay>();
@@ -50,9 +53,11 @@ app.MapGroup("/api/v1")
     .MapFlows()
     .MapExecutions()
     .MapCredentials()
-    .MapNodeCatalog();
+    .MapNodeCatalog()
+    .MapSchedules();
 
 app.MapHub<ExecutionHub>(ExecutionHub.Path);
+app.MapWebhookTriggers();
 
 await app.RunAsync();
 

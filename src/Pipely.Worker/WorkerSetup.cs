@@ -1,7 +1,10 @@
 using Pipely.Application.Abstractions;
+using Pipely.Application.Executions;
 using Pipely.Engine;
 using Pipely.Infrastructure;
 using Pipely.Nodes;
+using Pipely.Worker.Scheduling;
+using Quartz;
 
 namespace Pipely.Worker;
 
@@ -23,7 +26,19 @@ public static class WorkerSetup
         services.Configure<WorkerOptions>(configuration.GetSection(WorkerOptions.Section));
         services.AddPipelyCredentials(configuration);
         services.AddScoped<FlowRunner>();
+        services.AddScoped<ExecutionStarter>();
         services.AddHostedService<ExecutionConsumer>();
+
+        // Triggers: schedules (Quartz, in-memory, rebuilt from flows) and folder watchers.
+        services.Configure<TriggerSyncOptions>(configuration.GetSection(TriggerSyncOptions.Section));
+        services.AddQuartz();
+        services.AddQuartzHostedService(o => o.WaitForJobsToComplete = true);
+        services.AddSingleton<CronSync>();
+        services.AddHostedService(sp => sp.GetRequiredService<CronSync>());
+        services.Configure<FolderWatchOptions>(configuration.GetSection(FolderWatchOptions.Section));
+        services.AddSingleton<FolderWatcher>();
+        services.AddHostedService(sp => sp.GetRequiredService<FolderWatcher>());
+        services.AddHostedService<RetentionJob>();
         return services;
     }
 }

@@ -1,14 +1,10 @@
 # Build context: repository root (see docker-compose.yml).
+# global.json is not copied: the image's SDK patch may differ from the pinned local one.
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY Directory.Build.props Directory.Packages.props .editorconfig ./
-COPY src/Pipely.Domain/Pipely.Domain.csproj src/Pipely.Domain/
-COPY src/Pipely.Application/Pipely.Application.csproj src/Pipely.Application/
-COPY src/Pipely.Infrastructure/Pipely.Infrastructure.csproj src/Pipely.Infrastructure/
-COPY src/Pipely.Api/Pipely.Api.csproj src/Pipely.Api/
-RUN dotnet restore src/Pipely.Api/Pipely.Api.csproj
 COPY src/ src/
-RUN dotnet publish src/Pipely.Api/Pipely.Api.csproj -c Release -o /app --no-restore
+RUN dotnet publish src/Pipely.Api/Pipely.Api.csproj -c Release -o /app
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
