@@ -1,8 +1,14 @@
 import { expect, type APIRequestContext, type Page } from "@playwright/test";
 
-/** Test-only accounts for a throwaway stack. */
-export const admin = { email: "admin@pipely.test", password: "E2e-Passw0rd!" };
-export const viewer = { email: "viewer@pipely.test", password: "E2e-Passw0rd!" };
+import { randomUUID } from "node:crypto";
+
+/**
+ * Test-only accounts for a throwaway stack. The password is random per run unless PIPELY_E2E_PASSWORD
+ * is set (needed to rerun against a stack whose Admin already exists).
+ */
+const password = process.env.PIPELY_E2E_PASSWORD ?? `E2e-${randomUUID()}-A1!`;
+export const admin = { email: "admin@pipely.test", password };
+export const viewer = { email: "viewer@pipely.test", password };
 
 export async function login(page: Page, user: { email: string; password: string }) {
   await page.goto("/login");
