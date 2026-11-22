@@ -3,7 +3,7 @@
 > Memória entre sessões. Ao abrir uma nova sessão, leia este arquivo, a [spec.md](spec.md) e o [plan.md](plan.md), e faça checkout da branch da fatia atual.
 > Legenda: `[ ]` pendente · `[~]` em andamento · `[x]` feita.
 
-**Branch atual:** `feat/builtin-nodes` (base: `develop`)
+**Branch atual:** `feat/triggers-scheduling` (base: `develop`)
 
 > Regras: tarefa ≤ ~1h; build, lint e testes verdes antes do `[x]`; checagem de KISS/YAGNI/DRY/SoC; **1 tarefa = 1 commit** (conventional commit, em inglês). Cada fatia termina com o fechamento: CI verde → push → rascunho de PR → pausa para aprovação.
 
@@ -52,18 +52,18 @@
 - [x] Nó Script (PowerShell/Bash/Python, stdin = items JSON, stdout → items, timeout, encerramento da árvore de processos, limite de 1 MB) — pronto quando: testes cobrem sucesso, exit≠0, timeout e saída truncada. _Python é suportado, mas os testes automáticos usam PowerShell (Windows) e Bash (CI Linux)._
 - [x] Nós Email (SMTP), Webhook de saída, Discord e Slack — pronto quando: testes com fakes validam o payload de cada um.
 - [x] `GET /api/v1/nodes/catalog` (metadados e schema) — pronto quando: o catálogo lista os 14 nós. _A contagem real é 14 (a spec lista 14 tipos); publicar com tipo desconhecido já retorna 400 no nó._
-- [~] Fechamento da fatia.
+- [x] Fechamento da fatia.
 
 ## Fatia 4 — `feat/triggers-scheduling`
 
-- [ ] Quartz.NET no Worker (job store em SQLite, fuso horário, política de sobreposição: pular/enfileirar) — pronto quando: teste agenda um cron e o pedido de execução é publicado; sobreposição respeitada.
-- [ ] Sincronizar os agendamentos com ativar/desativar/publicar o fluxo — pronto quando: teste confirma que desativar remove o job.
-- [ ] `FolderWatcherService` (glob, eventos, debounce de 2 s, varredura de 60 s, estado de erro) — pronto quando: testes cobrem rajada → 1 execução e pasta removida → erro e nova tentativa.
-- [ ] Gatilho Webhook `/hooks/{flowId}/{path}` (token opcional, 401, 503 se o RabbitMQ estiver fora) — pronto quando: testes de API passam.
-- [ ] API de agendamentos (próximas execuções, pausar/retomar) — pronto quando: testes passam.
-- [ ] `RetentionJob` diário (padrão 30 dias, configurável pelo Admin) — pronto quando: teste remove só os registros antigos.
-- [ ] Worker no docker-compose (volumes `data/` e `watch/`) — pronto quando: `docker compose up` roda um fluxo cron.
-- [ ] Fechamento da fatia.
+- [x] Quartz.NET no Worker (job store em SQLite, fuso horário, política de sobreposição: pular/enfileirar) — pronto quando: teste agenda um cron e o pedido de execução é publicado; sobreposição respeitada. _Decisão: Quartz em memória, reconstruído a partir dos fluxos ativos a cada 15 s (o banco é a fonte da verdade), em vez do job store SQLite do Quartz._
+- [x] Sincronizar os agendamentos com ativar/desativar/publicar o fluxo — pronto quando: teste confirma que desativar remove o job.
+- [x] `FolderWatcherService` (glob, eventos, debounce de 2 s, varredura de 60 s, estado de erro) — pronto quando: testes cobrem rajada → 1 execução e pasta removida → erro e nova tentativa. _O estado de erro fica no log do Worker; mostrá-lo na UI depende da Fatia 6._
+- [x] Gatilho Webhook `/hooks/{flowId}/{path}` (token opcional, 401, 503 se o RabbitMQ estiver fora) — pronto quando: testes de API passam.
+- [x] API de agendamentos (próximas execuções, pausar/retomar) — pronto quando: testes passam. _Pausar/retomar = desativar/ativar o fluxo._
+- [x] `RetentionJob` diário (padrão 30 dias, configurável pelo Admin) — pronto quando: teste remove só os registros antigos.
+- [x] Worker no docker-compose (volumes `data/` e `watch/`) — pronto quando: `docker compose up` roda um fluxo cron.
+- [~] Fechamento da fatia.
 
 ## Fatia 5 — `feat/plugins`
 

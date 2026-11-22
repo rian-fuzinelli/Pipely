@@ -7,6 +7,7 @@ using Pipely.Application.Flows;
 using Pipely.Domain.Flows;
 using Pipely.Engine;
 using Pipely.Infrastructure.Identity;
+using Pipely.Infrastructure.Scheduling;
 
 namespace Pipely.Api.Features.Flows;
 
@@ -142,6 +143,7 @@ public static class FlowEndpoints
             .Where(n => !registry.Contains(n.Type))
             .Select(n => new FlowValidationError(n.Id, $"Unknown node type '{n.Type}' (missing plugin?)."))
             .Concat(definition.Validate(NodeTypes.IsTrigger))
+            .Concat(InvalidSchedules(definition))
             .ToList();
         if (errors.Count > 0)
         {
@@ -170,6 +172,16 @@ public static class FlowEndpoints
         await db.SaveChangesAsync(ct);
         return Results.Ok(ToDetail(flow));
     }
+
+    /// <summary>Schedules are checked at publish time so a bad cron never reaches the Worker.</summary>
+    private static IEnumerable<FlowValidationError> InvalidSchedules(FlowDefinition definition) =>
+        definition.Nodes
+            .Where(n => n.Type == "trigger.cron")
+            .Select(n => (n, p: TriggerLookup.Parameters(n)))
+            .Select(x => CronSchedule.TryParse(x.p["cron"]?.ToString(), x.p["timeZone"]?.ToString(), out _, out var error)
+                ? null
+                : new FlowValidationError(x.n.Id, error!))
+            .OfType<FlowValidationError>();
 
     private static FlowDetail ToDetail(Flow f) =>
         new(f.Id, f.Name, f.Tags, f.IsActive, f.CurrentVersionId, f.UpdatedAt, JsonElement.Parse(f.DraftDefinitionJson));

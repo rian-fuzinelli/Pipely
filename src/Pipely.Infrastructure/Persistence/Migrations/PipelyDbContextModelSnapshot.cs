@@ -217,6 +217,8 @@ namespace Pipely.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("FinishedAt");
+
                     b.HasIndex("FlowVersionId");
 
                     b.HasIndex("ParentExecutionId");
@@ -372,6 +374,21 @@ namespace Pipely.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("FlowVersions");
+                });
+
+            modelBuilder.Entity("Pipely.Domain.Settings.AppSetting", b =>
+                {
+                    b.Property<string>("Key")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Key");
+
+                    b.ToTable("Settings");
                 });
 
             modelBuilder.Entity("Pipely.Infrastructure.Persistence.AppUser", b =>

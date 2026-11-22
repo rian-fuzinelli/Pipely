@@ -25,7 +25,7 @@ public enum NodeRunStatus
     Canceled = 3,
 }
 
-public enum LogLevel
+public enum LogSeverity
 {
     Debug = 0,
     Information = 1,
