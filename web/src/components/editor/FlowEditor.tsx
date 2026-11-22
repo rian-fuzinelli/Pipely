@@ -216,6 +216,11 @@ function Editor({ flow, catalog }: { flow: FlowDetail; catalog: NodeType[] }) {
           )}
         </div>
       </header>
+      {flow.triggerError && (
+        <div role="alert" className="border-b border-rose-900 bg-rose-950/40 px-4 py-1.5 text-sm text-rose-300">
+          Trigger is not running: {flow.triggerError} It is retried automatically.
+        </div>
+      )}
       {(message || error || execution?.error) && (
         <div className="border-b border-zinc-800 px-4 py-1.5 text-sm">
           {message && <span className="text-zinc-300">{message} </span>}

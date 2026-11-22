@@ -4,6 +4,8 @@ export interface CurrentUser { id: string; email: string; role: Role }
 
 export interface FlowSummary {
   id: string; name: string; tags: string[]; isActive: boolean; currentVersionId: string | null; updatedAt: string;
+  /** Set by the Worker when the trigger cannot run, e.g. a watched folder is missing. */
+  triggerError: string | null;
 }
 
 export interface NodePosition { x: number; y: number }

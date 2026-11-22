@@ -204,3 +204,26 @@ test("FR3: webhook → Set → Python script → outgoing webhook", async ({ pag
   expect(payload).toMatchObject({ customer: "Ada", total: 7.5, processedBy: "python" });
   expect(payload).not.toHaveProperty("ignored");
 });
+
+test("a folder trigger whose folder is missing shows its error in the UI", async ({ page }) => {
+  await login(page, admin);
+  const flow = await FlowBuilder.create(page, "Missing folder");
+  await flow.add("trigger.folder");
+  await flow.add("logic.set");
+  await flow.fit();
+  await flow.connect("folder1", "set1");
+  await flow.params("folder1", { Folder: "/watch/does-not-exist" });
+  await flow.params("set1", { Fields: '[{"name":"x","value":1}]' });
+  await flow.saveAndPublish();
+  await flow.activate();
+
+  // The Worker reports the error on its next trigger sync (every 15 s).
+  const row = page.getByTestId("flow-row").filter({ has: page.locator(`a[href="/flows/${flow.flowId}"]`) });
+  await expect(async () => {
+    await page.reload();
+    await expect(row.getByTestId("trigger-error")).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 45_000 });
+
+  await page.goto(`/flows/${flow.flowId}`);
+  await expect(page.getByRole("alert").filter({ hasText: "Trigger is not running" })).toBeVisible();
+});
