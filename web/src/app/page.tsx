@@ -1,31 +1,47 @@
 "use client";
 
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Cases } from "@/components/landing/Cases";
 import { Features } from "@/components/landing/Features";
+import { FlowBar, FlowLine } from "@/components/landing/FlowLine";
 import { Guarantees } from "@/components/landing/Guarantees";
+import { HeroScene } from "@/components/landing/HeroScene";
 import { Pieces } from "@/components/landing/Pieces";
 import { Playground } from "@/components/landing/Playground";
 import { Start } from "@/components/landing/Start";
 import { Logo } from "@/components/Logo";
 import { useMe } from "@/lib/auth";
+import { startMotion } from "@/lib/motion";
 
-const nav = [
-  { href: "#playground", label: "Playground" },
-  { href: "#features", label: "Features" },
-  { href: "#interface", label: "Interface" },
-  { href: "#cases", label: "Use cases" },
-  { href: "#limits", label: "Limits" },
-  { href: "#start", label: "Get started" },
+/**
+ * Runs while the HTML is parsed, before the hero paints, so the entrance starts from its hidden state instead of
+ * flashing the finished page first. If the motion runtime has not started within 4 s (script blocked or failed),
+ * the class is removed again and the page simply shows.
+ */
+const PRE_MOTION = `try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches){var d=document.documentElement;d.classList.add("motion-ready");setTimeout(function(){if(!d.hasAttribute("data-motion"))d.classList.remove("motion-ready")},4000)}}catch(e){}`;
+
+const sections = [
+  { id: "playground", label: "Playground" },
+  { id: "features", label: "Features" },
+  { id: "interface", label: "Interface" },
+  { id: "cases", label: "Use cases" },
+  { id: "limits", label: "Limits" },
+  { id: "start", label: "Get started" },
 ];
 
 function Section({ id, title, intro, children }: { id: string; title: string; intro: string; children: ReactNode }) {
   return (
-    <section id={id} className="scroll-mt-20 border-t border-line py-20">
+    <section id={id} className="relative scroll-mt-20 py-20">
+      {/* The section rule runs out from the left as the section arrives: one pipe handing over to the next. */}
+      <span aria-hidden data-reveal="draw" className="absolute inset-x-0 top-0 h-px bg-line-strong" />
       <div className="mx-auto max-w-6xl px-4 md:px-8">
-        <h2 className="font-[family-name:var(--font-condensed)] text-[34px] font-semibold leading-tight tracking-tight text-ink">{title}</h2>
-        <p className="mb-10 mt-2 max-w-[60ch] text-[17px] text-ink-soft">{intro}</p>
+        <div data-stagger="80">
+          <h2 data-reveal="rise" className="font-[family-name:var(--font-condensed)] text-[34px] font-semibold leading-tight tracking-tight text-ink">
+            {title}
+          </h2>
+          <p data-reveal="rise" className="mb-10 mt-2 max-w-[60ch] text-[17px] text-ink-soft">{intro}</p>
+        </div>
         {children}
       </div>
     </section>
@@ -36,9 +52,13 @@ function Section({ id, title, intro, children }: { id: string; title: string; in
 export default function Home() {
   const { data: me } = useMe();
   const appLink = me ? { href: "/flows", label: "Open your flows" } : { href: "/login", label: "Sign in" };
+  const root = useRef<HTMLDivElement>(null);
+
+  useEffect(() => (root.current ? startMotion(root.current) : undefined), []);
 
   return (
-    <div className="min-h-screen">
+    <div ref={root} className="min-h-screen overflow-x-clip">
+      <script dangerouslySetInnerHTML={{ __html: PRE_MOTION }} />
       <a href="#playground" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-paper focus:px-3 focus:py-2">
         Skip to the playground
       </a>
@@ -49,43 +69,81 @@ export default function Home() {
             <Logo className="h-7 w-7" />
             Pipely
           </Link>
-          <nav aria-label="Sections" className="hidden gap-5 text-sm text-ink-soft lg:flex">
-            {nav.map((n) => (
-              <a key={n.href} href={n.href} className="hover:text-ink">{n.label}</a>
+          <nav aria-label="Sections" className="hidden gap-1 text-sm text-ink-soft lg:flex">
+            {sections.map((s) => (
+              <a
+                key={s.id}
+                href={`#${s.id}`}
+                data-section-link
+                className="rounded-md px-2 py-1 transition-colors duration-150 hover:text-ink aria-[current]:bg-paper aria-[current]:text-ink aria-[current]:shadow-[0_0_0_1px_var(--color-line)]"
+              >
+                {s.label}
+              </a>
             ))}
           </nav>
-          <Link href={appLink.href} className="ml-auto inline-flex h-8 items-center rounded-md bg-pipe px-3 text-sm font-medium text-white hover:bg-pipe-deep">
+          <Link
+            href={appLink.href}
+            className="press press-lift ml-auto inline-flex h-8 items-center rounded-md bg-pipe px-3 text-sm font-medium text-white hover:bg-pipe-deep"
+          >
             {appLink.label}
           </Link>
         </div>
+        <FlowBar />
       </header>
 
+      <FlowLine sections={sections} />
+
       <main>
-        <section className="mx-auto max-w-6xl px-4 pb-12 pt-16 md:px-8 md:pt-24">
-          <h1 className="max-w-[18ch] font-[family-name:var(--font-condensed)] text-[44px] leading-[1.02] tracking-tight text-ink md:text-[68px]">
-            <span className="block font-semibold">Every chore runs through a pipe.</span>
-            <span className="block font-sans font-normal text-ink-soft">Draw it once, and Pipely keeps it flowing.</span>
-          </h1>
-          <p className="mt-6 max-w-[60ch] text-lg leading-relaxed text-ink-soft">
-            Pipely is a self-hosted automation tool. Connect a trigger (a schedule, a folder, a webhook) to steps that call
-            APIs, move files, write CSVs, run scripts and send notifications. Then watch every run, node by node.
-          </p>
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Link href={appLink.href} className="inline-flex h-11 items-center rounded-md bg-pipe px-5 text-[15px] font-medium text-white hover:bg-pipe-deep">
-              {me ? "Open your flows" : "Sign in to Pipely"}
-            </Link>
-            <a href="#playground" className="inline-flex h-11 items-center rounded-md border-[1.5px] border-ink bg-paper px-5 text-[15px] font-medium text-ink hover:bg-chalk">
-              Try the engine below
-            </a>
-            <a href="#start" className="px-2 text-[15px] font-medium text-pipe underline underline-offset-4 hover:text-pipe-deep">
-              Run it on your machine
-            </a>
+        {/* The hero publishes --p as it scrolls away and --mx/--my from the pointer; the scene's planes read both. */}
+        <section data-progress="exit" data-pointer className="scene relative">
+          <div className="mx-auto grid max-w-6xl items-center gap-x-10 px-4 pb-12 pt-16 md:px-8 md:pt-24 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:pb-16">
+            <div>
+              <h1 data-reveal="line" className="max-w-[18ch] font-[family-name:var(--font-condensed)] text-[44px] leading-[1.02] tracking-tight text-ink md:text-[64px] lg:text-[50px] xl:text-[56px]">
+                <span className="line-mask">
+                  <span className="font-semibold">Every chore runs through a pipe.</span>
+                </span>
+                <span className="line-mask">
+                  <span className="font-sans font-normal text-ink-soft" style={{ ["--d" as string]: "120ms" }}>
+                    Draw it once, and Pipely keeps it flowing.
+                  </span>
+                </span>
+              </h1>
+              <p data-reveal="rise" className="mt-6 max-w-[60ch] text-lg leading-relaxed text-ink-soft" style={{ ["--d" as string]: "380ms" }}>
+                Pipely is a self-hosted automation tool. Connect a trigger (a schedule, a folder, a webhook) to steps that call
+                APIs, move files, write CSVs, run scripts and send notifications. Then watch every run, node by node.
+              </p>
+              <div data-reveal="rise" className="mt-8 flex flex-wrap items-center gap-3" style={{ ["--d" as string]: "480ms" }}>
+                <Link
+                  href={appLink.href}
+                  className="press press-lift inline-flex h-11 items-center rounded-md bg-pipe px-5 text-[15px] font-medium text-white hover:bg-pipe-deep"
+                >
+                  {me ? "Open your flows" : "Sign in to Pipely"}
+                </Link>
+                <a
+                  href="#playground"
+                  className="press inline-flex h-11 items-center rounded-md border-[1.5px] border-ink bg-paper px-5 text-[15px] font-medium text-ink hover:bg-chalk"
+                >
+                  Try the engine below
+                </a>
+                <a
+                  href="#start"
+                  className="px-2 text-[15px] font-medium text-pipe underline decoration-pipe/40 underline-offset-4 transition-[text-decoration-color,color] duration-150 hover:text-pipe-deep hover:decoration-pipe-deep"
+                >
+                  Run it on your machine
+                </a>
+              </div>
+            </div>
+            <div className="mx-auto mt-12 w-full max-w-[560px] lg:mt-0">
+              <HeroScene />
+            </div>
           </div>
         </section>
 
         <section id="playground" aria-label="Playground" className="scroll-mt-20 pb-20">
           <div className="mx-auto max-w-6xl px-4 md:px-8">
-            <Playground />
+            <div data-reveal="wipe">
+              <Playground />
+            </div>
             <p className="mt-3 text-[13px] text-ink-faint">
               Runs in your browser with the same rules as the Worker: {"{{ }}"} expressions, Set and If, and the 1 s expression limit.
             </p>
@@ -121,8 +179,8 @@ export default function Home() {
           </span>
           <span>Self-hosted automation flows.</span>
           <nav aria-label="Footer" className="flex flex-wrap gap-4">
-            {nav.map((n) => (
-              <a key={n.href} href={n.href} className="hover:text-ink">{n.label}</a>
+            {sections.map((s) => (
+              <a key={s.id} href={`#${s.id}`} className="transition-colors duration-150 hover:text-ink">{s.label}</a>
             ))}
           </nav>
           <span className="ml-auto text-ink-faint">.NET 10, Next.js, RabbitMQ, SQLite</span>
