@@ -1,11 +1,13 @@
 "use client";
 
 import {
-  addEdge, Background, Controls, MiniMap, ReactFlow, ReactFlowProvider, useEdgesState, useNodesState, useReactFlow,
-  type Connection, type Edge,
+  addEdge, Background, BackgroundVariant, Controls, MiniMap, ReactFlow, ReactFlowProvider, useEdgesState, useNodesState,
+  useReactFlow, type Connection, type Edge,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import clsx from "clsx";
+import { ArrowLeft, CircleAlert, CircleCheck, Play, Plus, Save, Square, Upload, X } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState, type DragEvent } from "react";
 import { Badge, Button, ErrorText, Input } from "@/components/ui";
@@ -20,13 +22,15 @@ import { PipelyNode } from "./PipelyNode";
 
 const nodeTypes = { pipely: PipelyNode };
 const finished = new Set(["Succeeded", "Failed", "Cancelled"]);
+/** Horizontal step between click-added nodes: node width (224 px) plus room for a visible pipe. */
+const NODE_SPACING = 300;
 
 export function FlowEditor({ flowId }: { flowId: string }) {
   const flow = useQuery({ queryKey: ["flow", flowId], queryFn: () => api.get<FlowDetail>(`/flows/${flowId}`) });
   const catalog = useQuery({ queryKey: ["catalog"], queryFn: () => api.get<NodeType[]>("/nodes/catalog"), staleTime: Infinity });
 
   if (flow.error) return <ErrorText>{errorText(flow.error)}</ErrorText>;
-  if (!flow.data || !catalog.data) return <p className="text-sm text-zinc-500">Loading…</p>;
+  if (!flow.data || !catalog.data) return <p className="p-8 text-sm text-ink-soft">Loading the flow…</p>;
 
   return (
     <ReactFlowProvider>
@@ -49,6 +53,7 @@ function Editor({ flow, catalog }: { flow: FlowDetail; catalog: NodeType[] }) {
   const [message, setMessage] = useState<string | null>(null);
   const [execution, setExecution] = useState<ExecutionSummary | null>(null);
   const [statuses, setStatuses] = useState<Record<string, string>>({});
+  const [paletteOpen, setPaletteOpen] = useState(false);
 
   const credentials = useQuery({ queryKey: ["credentials"], queryFn: () => api.get<Credential[]>("/credentials") });
   const versions = useQuery({ queryKey: ["versions", flow.id], queryFn: () => api.get<FlowVersion[]>(`/flows/${flow.id}/versions`) });
@@ -80,6 +85,20 @@ function Editor({ flow, catalog }: { flow: FlowDetail; catalog: NodeType[] }) {
     [nodes, statuses, nodeErrors],
   );
 
+  // Pipes show the run: items flow into the node that is working, and pipes that carried items stay teal.
+  const viewEdges = useMemo(
+    () =>
+      edges.map((e) => {
+        const from = statuses[e.source];
+        const to = statuses[e.target];
+        const live = !!execution && !finished.has(execution.status);
+        const flowing = from === "Succeeded" && (to === "Running" || (!to && live));
+        const done = from === "Succeeded" && to === "Succeeded";
+        return { ...e, className: flowing ? "pipe-flow" : done ? "pipe-done" : undefined };
+      }),
+    [edges, statuses, execution],
+  );
+
   const touch = () => {
     setDirty(true);
     setMessage(null);
@@ -92,7 +111,7 @@ function Editor({ flow, catalog }: { flow: FlowDetail; catalog: NodeType[] }) {
         // Clicked (not dropped) nodes go to the right of the last one, so they never stack.
         const last = current.at(-1);
         const at = position
-          ?? (last ? { x: last.position.x + 260, y: last.position.y } : screenToFlowPosition({ x: window.innerWidth / 2, y: window.innerHeight / 2 }));
+          ?? (last ? { x: last.position.x + NODE_SPACING, y: last.position.y } : screenToFlowPosition({ x: window.innerWidth / 2, y: window.innerHeight / 2 }));
         const node: CanvasNode = {
           id,
           type: "pipely",
@@ -176,32 +195,58 @@ function Editor({ flow, catalog }: { flow: FlowDetail; catalog: NodeType[] }) {
     .map(errorText)
     .join(" ");
 
+  const savedState = dirty ? "Unsaved changes" : published ? `v${versions.data!.length} published` : "Draft";
+  const hasNodeErrors = Object.keys(nodeErrors).length > 0;
+
   return (
-    <div className="-m-6 flex h-screen flex-col">
-      <header className="flex items-center gap-3 border-b border-zinc-800 px-4 py-2">
-        <Link href="/flows" className="text-sm text-zinc-500 hover:text-zinc-200">← Flows</Link>
+    <div className="flex h-[calc(100dvh-104px)] flex-col md:h-dvh">
+      <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line bg-paper px-3 py-2 md:px-4">
+        <Link href="/flows" aria-label="Back to flows" className="rounded-md p-1.5 text-ink-soft hover:bg-chalk hover:text-ink">
+          <ArrowLeft className="h-4 w-4" />
+        </Link>
         <Input
           aria-label="Flow name"
           value={name}
-          onChange={(e) => { setName(e.target.value); touch(); }}
+          onChange={(e) => {
+            setName(e.target.value);
+            touch();
+          }}
           disabled={!canEdit}
-          className="w-64"
+          className="h-8 w-56 border-transparent bg-transparent font-medium hover:border-line focus:bg-paper disabled:bg-transparent md:w-72"
         />
-        <span className="text-xs text-zinc-500" data-testid="save-state">
-          {dirty ? "Unsaved changes" : published ? `v${versions.data!.length} published` : "Draft"}
+        <span
+          data-testid="save-state"
+          className={clsx(
+            "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium",
+            dirty ? "bg-brass-wash text-brass" : published ? "bg-pipe-wash text-pipe-deep" : "bg-chalk text-ink-soft",
+          )}
+        >
+          {savedState}
         </span>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex flex-wrap items-center gap-2">
           {execution && (
-            <Link href={`/executions/${execution.id}`} className="flex items-center gap-2 text-xs text-zinc-400 hover:text-zinc-200">
+            <Link
+              href={`/executions/${execution.id}`}
+              className="mr-1 flex items-center gap-2 rounded-md px-2 py-1 text-[13px] text-ink-soft hover:bg-chalk hover:text-ink"
+            >
               Last run <Badge status={execution.status} />
             </Link>
           )}
           {canEdit && (
             <>
-              <Button onClick={() => save.mutate()} disabled={!dirty || save.isPending}>Save draft</Button>
-              <Button onClick={() => publish.mutate()} disabled={publish.isPending}>Publish</Button>
+              <Button variant="quiet" onClick={() => save.mutate()} disabled={!dirty || save.isPending}>
+                <Save className="h-4 w-4" aria-hidden />
+                Save draft
+              </Button>
+              <Button onClick={() => publish.mutate()} disabled={publish.isPending}>
+                <Upload className="h-4 w-4" aria-hidden />
+                Publish
+              </Button>
               {running ? (
-                <Button variant="danger" onClick={() => cancel.mutate()} disabled={cancel.isPending}>Cancel run</Button>
+                <Button variant="danger" onClick={() => cancel.mutate()} disabled={cancel.isPending}>
+                  <Square className="h-3.5 w-3.5" aria-hidden />
+                  Cancel run
+                </Button>
               ) : (
                 <Button
                   variant="primary"
@@ -209,6 +254,7 @@ function Editor({ flow, catalog }: { flow: FlowDetail; catalog: NodeType[] }) {
                   disabled={run.isPending || !published || dirty}
                   title={!published ? "Publish the flow first" : dirty ? "Save and publish your changes first" : undefined}
                 >
+                  <Play className="h-3.5 w-3.5" aria-hidden />
                   Run
                 </Button>
               )}
@@ -216,23 +262,57 @@ function Editor({ flow, catalog }: { flow: FlowDetail; catalog: NodeType[] }) {
           )}
         </div>
       </header>
+
       {flow.triggerError && (
-        <div role="alert" className="border-b border-rose-900 bg-rose-950/40 px-4 py-1.5 text-sm text-rose-300">
-          Trigger is not running: {flow.triggerError} It is retried automatically.
+        <div role="alert" className="flex items-start gap-2 border-b border-signal/25 bg-signal-wash px-4 py-2 text-sm text-signal">
+          <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+          <span>Trigger is not running: {flow.triggerError} It is retried automatically.</span>
         </div>
       )}
-      {(message || error || execution?.error) && (
-        <div className="border-b border-zinc-800 px-4 py-1.5 text-sm">
-          {message && <span className="text-zinc-300">{message} </span>}
-          <ErrorText>{error || (execution?.status === "Failed" ? execution.error : null)}</ErrorText>
+      {message && (
+        <div
+          role="status"
+          className={clsx(
+            "flex animate-toast items-center gap-2 border-b px-4 py-2 text-sm",
+            hasNodeErrors ? "border-signal/25 bg-signal-wash text-signal" : "border-moss/25 bg-moss-wash text-moss",
+          )}
+        >
+          {hasNodeErrors ? <CircleAlert className="h-4 w-4 shrink-0" aria-hidden /> : <CircleCheck className="h-4 w-4 shrink-0" aria-hidden />}
+          <span>{message}</span>
+          <button onClick={() => setMessage(null)} aria-label="Dismiss" className="ml-auto rounded p-0.5 opacity-70 hover:opacity-100">
+            <X className="h-4 w-4" />
+          </button>
         </div>
       )}
-      <div className="flex min-h-0 flex-1">
-        {canEdit && <Palette catalog={catalog} onAdd={(t) => addNode(t)} />}
-        <div className="flex-1" onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = "move"; }} onDrop={onDrop}>
+      {(error || execution?.status === "Failed") && (
+        <div className="border-b border-line bg-paper px-4 pt-2">
+          <ErrorText>{error || execution?.error}</ErrorText>
+        </div>
+      )}
+
+      <div className="relative flex min-h-0 flex-1">
+        {canEdit && (
+          <div className={clsx("md:static md:flex", paletteOpen ? "absolute inset-y-0 left-0 z-20 flex shadow-xl" : "hidden")}>
+            <Palette
+              catalog={catalog}
+              onAdd={(t) => {
+                addNode(t);
+                setPaletteOpen(false);
+              }}
+            />
+          </div>
+        )}
+        <div
+          className="relative flex-1 bg-chalk"
+          onDragOver={(e) => {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = "move";
+          }}
+          onDrop={onDrop}
+        >
           <ReactFlow
             nodes={viewNodes}
-            edges={edges}
+            edges={viewEdges}
             nodeTypes={nodeTypes}
             onNodesChange={(changes) => {
               onNodesChange(changes);
@@ -244,36 +324,65 @@ function Editor({ flow, catalog }: { flow: FlowDetail; catalog: NodeType[] }) {
             }}
             onConnect={onConnect}
             onNodeClick={(_, n) => setSelectedId(n.id)}
-            onPaneClick={() => setSelectedId(null)}
+            onPaneClick={() => {
+              setSelectedId(null);
+              setPaletteOpen(false);
+            }}
             onNodesDelete={(deleted) => deleted.some((d) => d.id === selectedId) && setSelectedId(null)}
             nodesDraggable={canEdit}
             nodesConnectable={canEdit}
             elementsSelectable
             deleteKeyCode={canEdit ? ["Backspace", "Delete"] : null}
-            colorMode="dark"
+            colorMode="light"
             fitView
             fitViewOptions={{ maxZoom: 1 }}
           >
-            <Background gap={20} />
+            {/* Drafting paper: a fine grid with a heavier line every five squares. */}
+            <Background id="minor" variant={BackgroundVariant.Lines} gap={20} color="#e4e8e5" />
+            <Background id="major" variant={BackgroundVariant.Lines} gap={100} color="#d2d9d4" />
             <Controls />
-            <MiniMap pannable zoomable />
+            <MiniMap pannable zoomable className="!hidden md:!block" nodeColor="#b9c2bd" maskColor="rgba(242,244,241,0.7)" />
           </ReactFlow>
+
+          {nodes.length === 0 && (
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6">
+              <p className="max-w-xs rounded-[var(--radius-fitting)] border border-dashed border-line-strong bg-paper/90 px-5 py-4 text-center text-sm text-ink-soft">
+                {canEdit
+                  ? "Start with a trigger (Manual, Schedule, Folder or Webhook), then add the steps that follow it."
+                  : "This flow has no nodes yet."}
+              </p>
+            </div>
+          )}
+
+          {canEdit && (
+            <Button
+              variant="primary"
+              className="absolute bottom-4 left-1/2 z-10 -translate-x-1/2 shadow-md md:hidden"
+              onClick={() => setPaletteOpen((o) => !o)}
+            >
+              <Plus className="h-4 w-4" aria-hidden />
+              Add node
+            </Button>
+          )}
         </div>
         {selected && (
-          <ConfigPanel
-            key={selected.id}
-            node={selected.data.node}
-            meta={selected.data.meta ?? byType.get(selected.data.node.type)}
-            errors={nodeErrors[selected.id]}
-            run={detail.data?.nodeRuns.filter((r) => r.nodeId === selected.id).at(-1)}
-            credentials={credentials.data ?? []}
-            readOnly={!canEdit}
-            onChange={(node) => {
-              setNodes((ns) => ns.map((n) => (n.id === node.id ? { ...n, data: { ...n.data, node } } : n)));
-              touch();
-            }}
-            onDelete={deleteSelected}
-          />
+          <div className="absolute inset-0 z-30 flex md:static md:z-auto">
+            <ConfigPanel
+              key={selected.id}
+              node={selected.data.node}
+              meta={selected.data.meta ?? byType.get(selected.data.node.type)}
+              errors={nodeErrors[selected.id]}
+              run={detail.data?.nodeRuns.filter((r) => r.nodeId === selected.id).at(-1)}
+              credentials={credentials.data ?? []}
+              readOnly={!canEdit}
+              onChange={(node) => {
+                setNodes((ns) => ns.map((n) => (n.id === node.id ? { ...n, data: { ...n.data, node } } : n)));
+                touch();
+              }}
+              onDelete={deleteSelected}
+              onClose={() => setSelectedId(null)}
+            />
+          </div>
         )}
       </div>
     </div>
