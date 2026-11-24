@@ -2,7 +2,8 @@
 
 import clsx from "clsx";
 import { Globe } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { prefersReducedMotion, registerGsap } from "@/lib/cinema";
 import { resolve, type Json } from "@/lib/engine/expressions";
 
 const statuses = ["Queued", "Running", "Succeeded", "Failed"] as const;
@@ -22,15 +23,48 @@ const frame: Record<Status, string> = {
   Failed: "border-signal ring-4 ring-signal/10",
 };
 
+/**
+ * A bento tile. It settles in on arrival, and on fine pointers it tilts a few degrees toward the cursor, like a card
+ * on a table you lean over. The tilt lives on a wrapper, so it never fights the entrance transform.
+ */
 function Tile({ title, note, className, children }: { title: string; note: string; className?: string; children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || prefersReducedMotion() || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    const { gsap } = registerGsap();
+    gsap.set(el, { transformPerspective: 900 });
+    const rx = gsap.quickTo(el, "rotationX", { duration: 0.5, ease: "power3.out" });
+    const ry = gsap.quickTo(el, "rotationY", { duration: 0.5, ease: "power3.out" });
+    const move = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect();
+      ry(((e.clientX - r.left) / r.width - 0.5) * 6);
+      rx(-((e.clientY - r.top) / r.height - 0.5) * 6);
+    };
+    const leave = () => {
+      rx(0);
+      ry(0);
+    };
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerleave", leave);
+    return () => {
+      el.removeEventListener("pointermove", move);
+      el.removeEventListener("pointerleave", leave);
+      gsap.set(el, { clearProps: "transform" });
+    };
+  }, []);
+
   return (
-    <figure data-reveal="settle" className={clsx("flex min-w-0 flex-col gap-4 rounded-[var(--radius-fitting)] border border-line bg-paper p-5", className)}>
-      <div className="min-h-0 flex-1">{children}</div>
-      <figcaption>
-        <span className="block text-sm font-semibold text-ink">{title}</span>
-        <span className="block text-[13px] text-ink-soft">{note}</span>
-      </figcaption>
-    </figure>
+    <div ref={ref} className={clsx("min-w-0", className)}>
+      <figure data-reveal="settle" className="flex h-full min-w-0 flex-col gap-4 rounded-[var(--radius-fitting)] border border-line bg-paper p-5 transition-shadow duration-300 hover:shadow-[0_22px_40px_-26px_rgba(29,42,47,0.45)]">
+        <div className="min-h-0 flex-1">{children}</div>
+        <figcaption>
+          <span className="block text-sm font-semibold text-ink">{title}</span>
+          <span className="block text-[13px] text-ink-soft">{note}</span>
+        </figcaption>
+      </figure>
+    </div>
   );
 }
 

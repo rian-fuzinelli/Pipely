@@ -8,16 +8,15 @@ import { useEffect, useState } from "react";
  *   back   drafting paper, lags the page most
  *   mid    the flow itself: pipes and nodes, one SVG so they stay joined at any width
  *   front  the message the flow sends, travelling against the page so it slides across the schematic
- * Scrolling pushes the file along the pipe ([data-along]); each node's lamp lights once the file has passed it.
- * The run has its own progress (--run), anchored to the scene: from the first scroll on desktop, and from when the
- * scene enters the lower part of a phone screen, where it sits below the hero text.
+ * On load the pipe draws itself, then water fills it and each lamp lights as the water reaches its node: a finished
+ * flow, shown once. The run itself is told at full size by the assembly act that follows the hero.
  */
 const PIPE = "M156 89 C185 89 180 229 207 229 L353 229 C382 229 377 369 404 369";
 
 const nodes = [
-  { x: 10, y: 60, title: "New file", kind: "Folder trigger", trigger: true, at: -1, run: -1 },
-  { x: 207, y: 200, title: "Date and move", kind: "File", trigger: false, at: 0.4, run: 0.32 },
-  { x: 404, y: 340, title: "Tell the team", kind: "Discord", trigger: false, at: 0.66, run: 0.6 },
+  { x: 10, y: 60, title: "New file", kind: "Folder trigger", trigger: true, lit: 1250 },
+  { x: 207, y: 200, title: "Date and move", kind: "File", trigger: false, lit: 1900 },
+  { x: 404, y: 340, title: "Tell the team", kind: "Discord", trigger: false, lit: 2600 },
 ];
 
 export function HeroScene() {
@@ -26,13 +25,7 @@ export function HeroScene() {
   useEffect(() => setDay(new Date().toISOString().slice(0, 10)), []);
 
   return (
-    <div
-      aria-hidden
-      className="relative aspect-[560/460] w-full select-none"
-      data-progress="anchor:0.15"
-      data-progress-narrow="anchor:0.8"
-      data-progress-var="--run"
-    >
+    <div aria-hidden className="relative aspect-[560/460] w-full select-none">
       <div
         className="scene-back drafting absolute -inset-[8%] rounded-[24px]"
         style={{ maskImage: "radial-gradient(closest-side, #000 62%, transparent)", WebkitMaskImage: "radial-gradient(closest-side, #000 62%, transparent)" }}
@@ -42,15 +35,9 @@ export function HeroScene() {
         <g data-reveal="draw-path" fill="none" strokeLinecap="round">
           <path d={PIPE} pathLength={1} stroke="var(--color-line-strong)" strokeWidth="7" />
         </g>
-        {/* The stretch of pipe the file has already carried water through. */}
-        <path className="scene-carried" d={PIPE} pathLength={1} fill="none" stroke="var(--color-pipe)" strokeWidth="7" strokeLinecap="round" />
-        {/* The route the file follows. No pathLength here: getPointAtLength must work in user units. */}
-        <path id="hero-route" d={PIPE} fill="none" stroke="none" />
-
-        {/* The file travelling the pipe; drawn before the nodes so it passes behind them. */}
-        <g data-along="hero-route" data-along-span="0.7">
-          <circle r="11" fill="var(--color-water)" opacity="0.18" />
-          <circle r="6.5" fill="var(--color-water)" stroke="var(--color-paper)" strokeWidth="2" />
+        {/* Water follows once the pipe is drawn. */}
+        <g data-reveal="draw-path" className="scene-water" fill="none" strokeLinecap="round">
+          <path d={PIPE} pathLength={1} stroke="var(--color-pipe)" strokeWidth="7" />
         </g>
 
         <g data-stagger="110">
@@ -62,8 +49,7 @@ export function HeroScene() {
                 <text x="18" y="25" fontSize="13" fontWeight="600" fill="var(--color-ink)" fontFamily="var(--font-sans)">{n.title}</text>
                 <text x="18" y="43" fontSize="11" fill="var(--color-ink-faint)" fontFamily="var(--font-sans)">{n.kind}</text>
                 <circle cx="130" cy="16" r="5" fill="var(--color-line)" />
-                <circle cx="130" cy="16" r="9" fill="none" stroke="var(--color-water)" strokeWidth="2" className="scene-lamp-run" style={{ ["--at" as string]: n.run }} />
-                <circle cx="130" cy="16" r="5" fill="var(--color-moss)" className="scene-lamp-on" style={{ ["--at" as string]: n.at }} />
+                <circle cx="130" cy="16" r="5" fill="var(--color-moss)" data-reveal="lamp" style={{ ["--d" as string]: `${n.lit}ms` }} />
               </g>
             </g>
           ))}

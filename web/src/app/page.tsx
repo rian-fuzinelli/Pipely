@@ -1,7 +1,9 @@
 "use client";
 
+import "lenis/dist/lenis.css";
 import Link from "next/link";
 import { useEffect, useRef, type ReactNode } from "react";
+import { Assembly } from "@/components/landing/Assembly";
 import { Cases } from "@/components/landing/Cases";
 import { Features } from "@/components/landing/Features";
 import { FlowBar, FlowLine } from "@/components/landing/FlowLine";
@@ -12,6 +14,7 @@ import { Playground } from "@/components/landing/Playground";
 import { Start } from "@/components/landing/Start";
 import { Logo } from "@/components/Logo";
 import { useMe } from "@/lib/auth";
+import { prefersReducedMotion, registerGsap, startCinema } from "@/lib/cinema";
 import { startMotion } from "@/lib/motion";
 
 /**
@@ -54,7 +57,32 @@ export default function Home() {
   const appLink = me ? { href: "/flows", label: "Open your flows" } : { href: "/login", label: "Sign in" };
   const root = useRef<HTMLDivElement>(null);
 
-  useEffect(() => (root.current ? startMotion(root.current) : undefined), []);
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const stopMotion = startMotion(el);
+    const stopCinema = startCinema();
+
+    // The hero dissolves as it scrolls away: the copy lifts and fades, the scene recedes, handing over to the
+    // assembly act. Scrubbed, so it follows the hand both ways.
+    let revertHero = () => {};
+    if (!prefersReducedMotion()) {
+      const { gsap } = registerGsap();
+      const ctx = gsap.context(() => {
+        const hero = el.querySelector<HTMLElement>("[data-hero]")!;
+        const trigger = { trigger: hero, start: "top top", end: "bottom top", scrub: 0.6 };
+        gsap.to(hero.querySelector("[data-hero-copy]"), { y: -60, opacity: 0.15, ease: "none", scrollTrigger: trigger });
+        gsap.to(hero.querySelector("[data-hero-scene]"), { scale: 0.9, opacity: 0.2, ease: "none", transformOrigin: "50% 30%", scrollTrigger: trigger });
+      }, el);
+      revertHero = () => ctx.revert();
+    }
+
+    return () => {
+      revertHero();
+      stopCinema();
+      stopMotion();
+    };
+  }, []);
 
   return (
     <div ref={root} className="min-h-screen overflow-x-clip">
@@ -95,9 +123,9 @@ export default function Home() {
 
       <main>
         {/* The hero publishes --p as it scrolls away and --mx/--my from the pointer; the scene's planes read both. */}
-        <section data-progress="exit" data-pointer className="scene relative">
+        <section data-progress="exit" data-pointer data-hero className="scene relative">
           <div className="mx-auto grid max-w-6xl items-center gap-x-10 px-4 pb-12 pt-16 md:px-8 md:pt-24 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:pb-16">
-            <div>
+            <div data-hero-copy>
               <h1 data-reveal="line" className="max-w-[18ch] font-[family-name:var(--font-condensed)] text-[44px] leading-[1.02] tracking-tight text-ink md:text-[64px] lg:text-[50px] xl:text-[56px]">
                 <span className="line-mask">
                   <span className="font-semibold">Every chore runs through a pipe.</span>
@@ -133,13 +161,15 @@ export default function Home() {
                 </a>
               </div>
             </div>
-            <div className="mx-auto mt-12 w-full max-w-[560px] lg:mt-0">
+            <div data-hero-scene className="mx-auto mt-12 w-full max-w-[560px] lg:mt-0">
               <HeroScene />
             </div>
           </div>
         </section>
 
-        <section id="playground" aria-label="Playground" className="scroll-mt-20 pb-20">
+        <Assembly />
+
+        <section id="playground" aria-label="Playground" className="scroll-mt-20 py-20">
           <div className="mx-auto max-w-6xl px-4 md:px-8">
             <div data-reveal="wipe">
               <Playground />
@@ -158,9 +188,7 @@ export default function Home() {
           <Pieces />
         </Section>
 
-        <Section id="cases" title="Three flows it runs every day" intro="These are the reference flows. The test suite builds each one through the UI and runs it end to end on every change.">
-          <Cases />
-        </Section>
+        <Cases />
 
         <Section id="limits" title="Numbers you can check" intro="Measured, not estimated, and each limit points to the test that enforces it.">
           <Guarantees />
