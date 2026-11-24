@@ -225,16 +225,38 @@ html {
   .scene-front { transform: translate3d(calc(var(--mx, 0) * -18px), calc(var(--p, 0) * -60px + var(--my, 0) * -18px), 0); }
 
   .motion-ready [data-reveal="draw-path"]:not([data-in]) path { stroke-dashoffset: 1; }
+  /* In the hero, water follows the drawn pipe, and each lamp lights as the water reaches its node (--d). */
+  [data-reveal="draw-path"].scene-water[data-in] path { transition-duration: 1500ms; transition-delay: 1150ms; }
+  .motion-ready [data-reveal="lamp"]:not([data-in]) { opacity: 0; }
+  [data-reveal="lamp"][data-in] { transition: opacity 300ms var(--ease-glide); transition-delay: var(--d, 0ms); }
   [data-reveal="draw-path"] path { stroke-dasharray: 1; }
   [data-reveal="draw-path"][data-in] path { transition: stroke-dashoffset 1200ms var(--ease-glide) 350ms; }
 }
 
-/* Hero pipe behind the file: teal up to where the file is (the file arrives when --p reaches 0.7). */
-.scene-carried { stroke-dasharray: 1; stroke-dashoffset: calc(1 - min(1, var(--run, 0) / 0.7)); }
 
-/* Hero lamps, driven by the hero's --p: a lamp lights once the item has passed its node. */
-.scene-lamp-on { opacity: clamp(0, calc((var(--run, 0) - var(--at)) * 30 + 1), 1); }
-.scene-lamp-run { opacity: clamp(0, calc(1 - max(var(--run, 0) - var(--at), var(--at) - var(--run, 0)) * 9), 1); }
+/* Assembly act: captions stack in one cell while the act is pinned (cinema); otherwise they read as a list. */
+.asm-caption + .asm-caption { margin-top: 1.75rem; }
+.cinema .asm-captions { display: grid; }
+.cinema .asm-caption { grid-area: 1 / 1; margin-top: 0; }
+
+/* Use-case rail: a grid without motion; a sideways row while the section is pinned and panning. */
+.cases-rail { display: grid; gap: 2.5rem 1.5rem; }
+.cases-intro,
+.cases-note { grid-column: 1 / -1; }
+@media (min-width: 768px) {
+  .cases-rail { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.cases.is-panning { display: flex; min-height: 100svh; align-items: center; padding-block: 3rem; }
+.cases.is-panning .cases-frame { width: 100%; }
+.cases.is-panning .cases-rail { display: flex; gap: 3rem; align-items: center; }
+.cases.is-panning .cases-intro { flex: 0 0 min(400px, 82vw); }
+.cases.is-panning .cases-card { flex: 0 0 min(470px, 82vw); }
+.cases.is-panning .cases-note { flex: 0 0 min(300px, 70vw); }
+.cases-item { will-change: transform; }
+
+/* While a scene holds the screen (the assembly, the rail), the page-pipe steps aside and comes back after. */
+.flowline-nav { transition: opacity 320ms var(--ease-glide), transform 320ms var(--ease-glide); }
+.is-held .flowline-nav { opacity: 0; transform: translateX(-12px); pointer-events: none; }
 
 /* The flowline: the page as a pipe. Water fills it with --page-p; each section's lamp lights as it is reached. */
 .flowline-fill { transform-origin: top; transform: scaleY(var(--page-p, 0)); }
@@ -290,9 +312,7 @@ html {
     scroll-behavior: auto;
   }
   /* A complete, still composition: the hero's item has arrived and every lamp is lit. */
-  .scene,
-  .scene [data-progress] {
+  .scene {
     --p: 1 !important;
-    --run: 1 !important;
   }
 }
