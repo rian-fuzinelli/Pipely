@@ -128,6 +128,36 @@ body {
   border-radius: var(--radius-control);
 }
 
+/* ---- Home page ---- */
+
+/* Drafting paper: a fine grid with a heavier line every five squares. */
+.drafting {
+  background-color: var(--color-chalk);
+  background-image:
+    linear-gradient(var(--color-line-strong) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-line-strong) 1px, transparent 1px),
+    linear-gradient(#e4e8e5 1px, transparent 1px),
+    linear-gradient(90deg, #e4e8e5 1px, transparent 1px);
+  background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+  background-position: -1px -1px;
+}
+
+/* Items moving along a pipe in the playground. */
+.pipe-stream {
+  background-image: radial-gradient(circle, var(--color-paper) 0 1.5px, transparent 2px);
+  background-size: 10px 6px;
+  background-color: var(--color-water);
+  animation: pipe-stream 0.45s linear infinite;
+}
+
+@keyframes pipe-stream {
+  to { background-position: 10px 0; }
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -138,5 +168,8 @@ body {
   }
   .pipe-flow .react-flow__edge-path {
     stroke-dasharray: none;
+  }
+  html {
+    scroll-behavior: auto;
   }
 }
