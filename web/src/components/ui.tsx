@@ -6,7 +6,7 @@ import type {
 type Variant = "primary" | "ghost" | "danger" | "quiet";
 
 const buttonBase =
-  "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-[var(--radius-control)] px-3 h-8 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-45";
+  "press inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-[var(--radius-control)] px-3 h-8 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-45";
 
 const buttonVariant: Record<Variant, string> = {
   primary: "bg-pipe text-white hover:bg-pipe-deep",
@@ -94,7 +94,7 @@ export function Table({ head, children }: { head: string[]; children: ReactNode 
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-line">{children}</tbody>
+        <tbody className="rows-in divide-y divide-line">{children}</tbody>
       </table>
     </div>
   );
