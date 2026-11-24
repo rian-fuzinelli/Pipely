@@ -27,6 +27,24 @@ is a pipe that carried items, **brass** is a trigger.
 - Home page components in `web/src/components/landing/`: `HeroScene` (layered schematic), `FlowLine` (the page as a
   pipe), `CountUp` (measured numbers only).
 
+## The cinematic layer (home page)
+
+`web/src/lib/cinema.ts` adds **Lenis** smooth scrolling (driven by GSAP's ticker, synced with ScrollTrigger) and
+registers **GSAP ScrollTrigger** and **MotionPathPlugin** (GSAP 3.15.1, Lenis 1.3.27, pinned). Two acts hold the
+screen with scrubbed timelines:
+
+- **Assembly** (`Assembly.tsx`, the peak, ~3.4 viewports): a pencil sketch of a flow is filled in step by step, the
+  flow runs (item on a motion path, lamps in order, the untaken branch steps back), then the drawing settles as the
+  playground arrives. Captions crossfade on the left; a four-step indicator shows where you are. Desktop and phone
+  have their own layout of the same flow, built by `gsap.matchMedia`.
+- **Use-case rail** (`Cases.tsx`): the section holds while the rail travels exactly its overflow sideways; each mini
+  screen plays its run as it enters (IntersectionObserver sees the horizontal entry, no extra code).
+
+While either act holds the screen, `<html>` gets `is-held` and the side flowline steps aside.
+
+Every GSAP setup lives in `gsap.context` / `gsap.matchMedia` and is reverted on unmount. Under reduced motion there
+is no Lenis, no pinning and no timeline: the acts render their finished state as ordinary sections.
+
 ## Rules that have already bitten
 
 - **Transitions belong to the `[data-in]` state only.** If the base element carries the transition, the jump to the
@@ -39,6 +57,12 @@ is a pipe that carried items, **brass** is a trigger.
 - **Keep planes that must touch on one layer.** Pipes and nodes share one SVG so they stay joined at every width; only
   whole planes move at different rates.
 - **`getPointAtLength` ignores `pathLength`.** Use a separate path without it as the route for anything travelling.
+- **A held act never opens on an empty stage.** The assembly arrives with its trigger in place and a dashed sketch of
+  what is coming; the rest fills in.
+- **Fixed chrome steps aside during held scenes.** A horizontal rail passing under a fixed side element looks broken.
+- **Measure through pin spacers.** Positions of sections after (or inside) a pin come from the spacer's box, and must
+  be re-measured on `ScrollTrigger`'s `refresh` event.
+- **Labels on branching pipes sit at the pipe ends,** clear of the curves.
 - **Resolve the ending.** At the very bottom of the page, anything still on screen is treated as complete, so the
   last pipe is full and the last lamp is lit.
 
