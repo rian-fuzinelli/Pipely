@@ -34,8 +34,8 @@ export default function UsersPage() {
 
   return (
     <>
-      <PageHeader title="Users" />
-      <form onSubmit={onSubmit} className="mb-6 flex flex-wrap items-end gap-3 rounded-lg border border-zinc-800 p-4">
+      <PageHeader title="Users" description="Admins manage everything. Editors build and run flows. Viewers can look but not change anything." />
+      <form onSubmit={onSubmit} className="mb-8 flex flex-wrap items-end gap-3 rounded-[var(--radius-fitting)] border border-line bg-paper p-5">
         <label className="block w-64"><Label>Email</Label><Input type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></label>
         <label className="block w-48"><Label>Password</Label><Input type="password" required autoComplete="new-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} /></label>
         <label className="block w-36">
@@ -48,7 +48,7 @@ export default function UsersPage() {
       <Table head={["Email", "Role", "Created", ""]}>
         {users.data?.map((u) => (
           <tr key={u.id} data-testid="user-row">
-            <Td className="text-zinc-100">{u.email}</Td>
+            <Td className="font-medium">{u.email}</Td>
             <Td>
               <Select aria-label={`Role of ${u.email}`} value={u.role} disabled={u.id === me?.id} onChange={(e) => setRole.mutate({ id: u.id, role: e.target.value as Role })} className="w-32">
                 {roles.map((r) => <option key={r}>{r}</option>)}
