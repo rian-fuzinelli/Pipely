@@ -74,7 +74,8 @@ export default function FlowsPage() {
           <Search aria-hidden className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint" />
           <Input aria-label="Filter flows" placeholder="Filter by name or tag" value={filter} onChange={(e) => setFilter(e.target.value)} className="w-56 pl-8" />
         </div>
-        {canEdit && (
+        {/* With no flows yet, the empty state below holds the only "New flow" button. */}
+        {canEdit && all.length > 0 && (
           <Button variant="primary" onClick={() => create.mutate()} disabled={create.isPending}>
             <Plus className="h-4 w-4" aria-hidden />
             New flow
@@ -87,7 +88,7 @@ export default function FlowsPage() {
       {flows.isSuccess && all.length === 0 ? (
         <EmptyState
           title="No flows yet"
-          action={canEdit && <Button variant="primary" onClick={() => create.mutate()}><Plus className="h-4 w-4" aria-hidden />New flow</Button>}
+          action={canEdit && <Button variant="primary" onClick={() => create.mutate()} disabled={create.isPending}><Plus className="h-4 w-4" aria-hidden />New flow</Button>}
         >
           A flow watches for something (a schedule, a file, a webhook) and runs the steps you connect after it.
         </EmptyState>
