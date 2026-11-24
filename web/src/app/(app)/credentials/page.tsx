@@ -68,14 +68,13 @@ export default function CredentialsPage() {
 
   return (
     <>
-      <PageHeader title="Credentials">
+      <PageHeader title="Credentials" description="Passwords, tokens and webhook URLs that nodes use. They're encrypted, and never shown again after you save them.">
         {canEdit && <Button variant="primary" onClick={() => setForm({ name: "", type: "bearer", values: {} })}>New credential</Button>}
       </PageHeader>
-      <p className="mb-4 text-sm text-zinc-500">Secrets are encrypted at rest and never shown again after saving.</p>
       <ErrorText>{[credentials.error, remove.error].filter(Boolean).map(errorText).join(" ")}</ErrorText>
 
       {form && (
-        <form onSubmit={onSubmit} className="mb-6 max-w-lg space-y-3 rounded-lg border border-zinc-800 p-4">
+        <form onSubmit={onSubmit} className="mb-8 max-w-lg space-y-4 rounded-[var(--radius-fitting)] border border-line bg-paper p-5 animate-panel">
           <label className="block">
             <Label>Name</Label>
             <Input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
@@ -116,10 +115,10 @@ export default function CredentialsPage() {
       <Table head={["Name", "Type", "Fields", ""]}>
         {credentials.data?.map((c) => (
           <tr key={c.id} data-testid="credential-row">
-            <Td className="text-zinc-100">{c.name}</Td>
+            <Td className="font-medium">{c.name}</Td>
             <Td>{templates[c.type]?.label ?? c.type}</Td>
-            <Td className="font-mono text-xs">{c.fields.join(", ")}</Td>
-            <Td className="space-x-2 whitespace-nowrap text-right">
+            <Td className="text-[13px] text-ink-soft">{c.fields.join(", ")}</Td>
+            <Td className="space-x-1 whitespace-nowrap text-right">
               {canEdit && (
                 <>
                   <Button onClick={() => setForm({ id: c.id, name: c.name, type: c.type, values: {} })}>Edit</Button>

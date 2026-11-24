@@ -21,7 +21,7 @@ type Props = {
  */
 export function SchemaForm({ schema, value, onChange, disabled }: Props) {
   const properties = Object.entries(schema.properties ?? {});
-  if (properties.length === 0) return <p className="text-xs text-zinc-500">This node has no parameters.</p>;
+  if (properties.length === 0) return <p className="text-[13px] text-ink-faint">This node has no parameters.</p>;
 
   const set = (key: string, v: unknown) => {
     const next = { ...value };
@@ -43,8 +43,10 @@ export function SchemaForm({ schema, value, onChange, disabled }: Props) {
           disabled={disabled}
         />
       ))}
-      <p className="text-[11px] text-zinc-500">
-        Use <code className="text-violet-300">{"{{ $json.field }}"}</code> or <code className="text-violet-300">{"{{ $node['id or name'].json.x }}"}</code> in any field.
+      <p className="text-xs leading-relaxed text-ink-faint">
+        Any field can read earlier data: <code className="rounded bg-pipe-wash px-1 font-mono text-pipe-deep">{"{{ $json.field }}"}</code> is
+        the current item, <code className="rounded bg-pipe-wash px-1 font-mono text-pipe-deep">{"{{ $node['id or name'].json.x }}"}</code> reads
+        the output of another node.
       </p>
     </div>
   );
@@ -57,7 +59,7 @@ function Field({ name, schema, required, value, onChange, disabled }: {
   const label = (
     <Label hint={required ? "required" : undefined}>{schema.title ?? name}</Label>
   );
-  const help = schema.description && <p className="mt-1 text-[11px] text-zinc-500">{schema.description}</p>;
+  const help = schema.description && <p className="mt-1 text-xs text-ink-faint">{schema.description}</p>;
   const id = `param-${name}`;
   const title = schema.title ?? name;
 
@@ -76,7 +78,7 @@ function Field({ name, schema, required, value, onChange, disabled }: {
 
   if (type === "boolean" && !isExpression(value)) {
     return (
-      <label className="flex items-center gap-2 text-sm text-zinc-300" htmlFor={id}>
+      <label className="flex items-center gap-2 text-sm text-ink" htmlFor={id}>
         <input id={id} aria-label={title} type="checkbox" checked={value === true} onChange={(e) => onChange(e.target.checked)} disabled={disabled} />
         {schema.title ?? name}
       </label>
@@ -100,9 +102,9 @@ function Field({ name, schema, required, value, onChange, disabled }: {
     <label className="block" htmlFor={id}>
       {label}
       {multiline ? (
-        <Textarea id={id} aria-label={title} rows={5} value={text} onChange={(e) => onChange(e.target.value)} disabled={disabled} />
+        <Textarea id={id} aria-label={title} rows={5} className={isExpression(value) ? "bg-pipe-wash/40" : undefined} value={text} onChange={(e) => onChange(e.target.value)} disabled={disabled} />
       ) : (
-        <Input id={id} aria-label={title} value={text} placeholder={schema.default !== undefined ? String(schema.default) : undefined} onChange={(e) => onChange(parse(e.target.value))} disabled={disabled} />
+        <Input id={id} aria-label={title} value={text} className={isExpression(value) ? "bg-pipe-wash/40 font-mono text-[13px] text-pipe-deep" : undefined} placeholder={schema.default !== undefined ? String(schema.default) : undefined} onChange={(e) => onChange(parse(e.target.value))} disabled={disabled} />
       )}
       {help}
     </label>
@@ -139,7 +141,7 @@ function JsonField({ id, title, label, help, value, onChange, disabled }: {
           }
         }}
       />
-      {invalid && <p className="mt-1 text-[11px] text-rose-400">Invalid JSON; the last valid value is kept.</p>}
+      {invalid && <p className="mt-1 text-xs text-signal">This is not valid JSON yet. The last valid value is kept.</p>}
       {help}
     </label>
   );
