@@ -1,3 +1,5 @@
+import { CountUp } from "./CountUp";
+
 /**
  * Only what tests or measurements back. The latency bar uses a log scale from 1 ms to 10 s, so the measured p95
  * (tens of milliseconds) and the 2 s requirement both fit honestly on one axis.
@@ -38,16 +40,20 @@ export function Guarantees() {
           The benchmark runs in CI on every change.
         </p>
 
-        <div className="mt-6" role="img" aria-label="Measured p95: 19, 23 and 32 milliseconds, against a 2 second requirement, on a log scale">
+        <div className="mt-6" data-reveal="grow" role="img" aria-label="Measured p95: 19, 23 and 32 milliseconds, against a 2 second requirement, on a log scale">
           <div className="relative h-24">
             <div className="absolute inset-x-0 top-10 h-[6px] rounded-full bg-line" />
-            <div className="absolute top-10 h-[6px] rounded-l-full bg-pipe" style={{ left: 0, width: at(32) }} />
+            <div className="grow-fill absolute top-10 h-[6px] rounded-l-full bg-pipe" style={{ left: 0, width: at(32) }} />
             <div className="absolute top-6 h-[30px] w-px bg-signal" style={{ left: at(2000) }} />
             <span className="absolute top-0 -translate-x-1/2 whitespace-nowrap text-xs font-medium text-signal" style={{ left: at(2000) }}>
               2 s requirement
             </span>
             {ticks.map((t) => (
-              <span key={t} className="absolute top-[3.6rem] -translate-x-1/2 text-[11px] tabular-nums text-ink-faint" style={{ left: at(t) }}>
+              <span
+                key={t}
+                className={`absolute top-[3.6rem] whitespace-nowrap text-[11px] tabular-nums text-ink-faint ${t === ticks[ticks.length - 1] ? "-translate-x-full" : t === ticks[0] ? "" : "-translate-x-1/2"}`}
+                style={{ left: at(t) }}
+              >
                 {tickLabel(t)}
               </span>
             ))}
@@ -56,7 +62,9 @@ export function Guarantees() {
             {measured.map((m) => (
               <li key={m.label} className="flex items-baseline justify-between gap-4 border-b border-line py-1.5">
                 <span className="text-ink-soft">{m.label}</span>
-                <span className="font-semibold tabular-nums text-ink">{m.ms} ms</span>
+                <span className="font-semibold tabular-nums text-ink">
+                  <CountUp value={m.ms} suffix=" ms" />
+                </span>
               </li>
             ))}
           </ul>
@@ -78,9 +86,9 @@ export function Guarantees() {
                 <th className="hidden px-4 py-2 font-medium sm:table-cell">Checked by</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-line">
+            <tbody className="divide-y divide-line" data-stagger="45">
               {limits.map(([what, value, test]) => (
-                <tr key={what}>
+                <tr key={what} data-reveal="rise">
                   <td className="px-4 py-2 text-ink">{what}</td>
                   <td className="px-4 py-2 font-medium text-ink">{value}</td>
                   <td className="hidden px-4 py-2 font-mono text-xs text-ink-faint sm:table-cell">{test}</td>

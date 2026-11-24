@@ -91,7 +91,7 @@ export function CopyButton({ text, label }: { text: string; label: string }) {
       type="button"
       onClick={() => void copy()}
       aria-label={label}
-      className="inline-flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 text-xs text-ink-soft hover:bg-paper hover:text-ink"
+      className="press inline-flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 text-xs text-ink-soft hover:bg-paper hover:text-ink"
     >
       {state === "done" ? <Check className="h-3.5 w-3.5 text-moss" aria-hidden /> : <Copy className="h-3.5 w-3.5" aria-hidden />}
       <span aria-live="polite">{state === "done" ? "Copied" : state === "failed" ? "Select and copy" : "Copy"}</span>
@@ -127,7 +127,7 @@ export function Tabs<T extends string>({ tabs, value, onChange, label, className
           onClick={() => onChange(tab.id)}
           onKeyDown={(e) => move(e, index)}
           className={clsx(
-            "shrink-0 whitespace-nowrap rounded-md px-3 py-1.5 text-sm transition-colors",
+            "press shrink-0 whitespace-nowrap rounded-md px-3 py-1.5 text-sm",
             tab.id === value ? "bg-paper font-medium text-ink shadow-[0_0_0_1px_var(--color-line)]" : "text-ink-soft hover:text-ink",
           )}
         >

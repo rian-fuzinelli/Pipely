@@ -106,31 +106,38 @@ export function Features() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(16rem,22rem)_1fr] lg:gap-10">
-      <ul className="min-w-0 divide-y divide-line border-y border-line">
+      <ul className="min-w-0 divide-y divide-line border-y border-line" data-stagger="55">
         {features.map((f) => (
-          <li key={f.id}>
+          <li key={f.id} data-reveal="rise">
             <button
               type="button"
               aria-pressed={f.id === selected}
               onClick={() => setSelected(f.id)}
               className={clsx(
-                "relative w-full px-4 py-3 text-left transition-colors",
+                "group relative w-full px-4 py-3 text-left transition-colors duration-200",
                 f.id === selected ? "bg-paper" : "hover:bg-paper/60",
               )}
             >
-              {f.id === selected && <span aria-hidden className="absolute inset-y-2 left-0 w-[3px] rounded-full bg-pipe" />}
+              {/* The selection marker grows in place rather than appearing, so the change of item is felt. */}
+              <span
+                aria-hidden
+                className={clsx(
+                  "absolute inset-y-2 left-0 w-[3px] origin-center rounded-full bg-pipe transition-transform duration-300 ease-glide",
+                  f.id === selected ? "scale-y-100" : "scale-y-0 group-hover:scale-y-50 group-hover:bg-line-strong",
+                )}
+              />
               <span className="block font-semibold text-ink">{f.name}</span>
               <span className="block text-sm text-ink-soft">{f.summary}</span>
             </button>
             {f.id === selected && (
-              <div className="space-y-3 px-4 pb-4 lg:hidden">
+              <div className="animate-detail space-y-3 px-4 pb-4 lg:hidden">
                 <Detail feature={f} />
               </div>
             )}
           </li>
         ))}
       </ul>
-      <article className="hidden space-y-4 self-start lg:sticky lg:top-20 lg:block">
+      <article key={current.id} className="animate-detail hidden space-y-4 self-start lg:sticky lg:top-20 lg:block">
         <h3 className="font-[family-name:var(--font-condensed)] text-2xl font-semibold text-ink">{current.name}</h3>
         <Detail feature={current} />
       </article>

@@ -24,7 +24,7 @@ const frame: Record<Status, string> = {
 
 function Tile({ title, note, className, children }: { title: string; note: string; className?: string; children: React.ReactNode }) {
   return (
-    <figure className={clsx("flex min-w-0 flex-col gap-4 rounded-[var(--radius-fitting)] border border-line bg-paper p-5", className)}>
+    <figure data-reveal="settle" className={clsx("flex min-w-0 flex-col gap-4 rounded-[var(--radius-fitting)] border border-line bg-paper p-5", className)}>
       <div className="min-h-0 flex-1">{children}</div>
       <figcaption>
         <span className="block text-sm font-semibold text-ink">{title}</span>
@@ -39,7 +39,7 @@ export function Pieces() {
   const [status, setStatus] = useState<Status>("Running");
 
   return (
-    <div className="grid gap-4 md:grid-cols-6">
+    <div className="grid gap-4 md:grid-cols-6" data-stagger="80">
       <Tile className="md:col-span-4" title="A node on the canvas" note="Its lamp and outline follow the run, live. Pick a state.">
         <div className="drafting flex flex-col items-center gap-5 rounded-md border border-line px-4 py-8">
           <div className={clsx("relative w-60 rounded-[var(--radius-fitting)] border-[1.5px] bg-paper transition-[border-color,box-shadow] duration-300", frame[status])}>
