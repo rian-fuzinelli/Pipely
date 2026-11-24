@@ -495,3 +495,5 @@ artifacts/
 !.env.example
 /plugins/
 /secrets/
+# Local scroll-craft workspace (briefs and fingerprint registry)
+/scrollcraft/

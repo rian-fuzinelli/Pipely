@@ -34,9 +34,23 @@
   --radius-fitting: 10px;
   --radius-control: 6px;
 
+  /* Motion language: one curve for everything that arrives (fast start, long settle), never ease-in on UI. */
+  --ease-glide: cubic-bezier(0.23, 1, 0.32, 1);
+
   --animate-lamp: lamp 1.4s ease-in-out infinite;
-  --animate-panel: panel-in 180ms ease-out;
-  --animate-toast: toast-in 220ms ease-out;
+  --animate-panel: panel-in 220ms var(--ease-glide);
+  --animate-toast: toast-in 240ms var(--ease-glide);
+  --animate-page: page-in 280ms var(--ease-glide) both;
+  --animate-detail: detail-in 260ms var(--ease-glide) both;
+
+  @keyframes page-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes detail-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
 
   @keyframes lamp {
     0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-water) 45%, transparent); }
@@ -158,6 +172,109 @@ html {
   scroll-behavior: smooth;
 }
 
+/* ---- Home page motion (runtime: src/lib/motion.ts) ----
+ * Starting states apply only under .motion-ready, which the runtime adds once it is observing, and only when the
+ * visitor has not asked for reduced motion. Only transform, opacity and clip-path move. Transitions live on the
+ * [data-in] state alone: the jump to the hidden state must be instant, or it animates and the entrance is lost.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  /* Rise: the default entrance. 14px over 620ms; staggered siblings get --d from data-stagger. */
+  .motion-ready [data-reveal="rise"]:not([data-in]) { opacity: 0; transform: translateY(14px); }
+  [data-reveal="rise"][data-in] {
+    transition: opacity 620ms var(--ease-glide), transform 620ms var(--ease-glide);
+    transition-delay: var(--d, 0ms);
+  }
+
+  /* Line: a headline line slides up from behind its mask. The mask keeps room for descenders. */
+  .line-mask { display: block; overflow: clip; padding-bottom: 0.12em; margin-bottom: -0.12em; }
+  .motion-ready [data-reveal="line"]:not([data-in]) .line-mask > span { transform: translateY(110%); }
+  .line-mask > span { display: block; }
+  [data-reveal="line"][data-in] .line-mask > span { transition: transform 900ms var(--ease-glide); transition-delay: var(--d, 0ms); }
+
+  /* Settle: tiles arrive from slightly smaller and lower, like something set down on a table. */
+  .motion-ready [data-reveal="settle"]:not([data-in]) { opacity: 0; transform: translateY(18px) scale(0.98); }
+  [data-reveal="settle"][data-in] {
+    transition: opacity 700ms var(--ease-glide), transform 700ms var(--ease-glide);
+    transition-delay: var(--d, 0ms);
+  }
+
+  /* Wipe: the playground unrolls top to bottom, a change of state rather than an arrival. */
+  .motion-ready [data-reveal="wipe"]:not([data-in]) { clip-path: inset(0 0 100% 0 round 14px); }
+  [data-reveal="wipe"] { clip-path: inset(0 0 0 0 round 14px); }
+  [data-reveal="wipe"][data-in] { transition: clip-path 1100ms var(--ease-glide); }
+
+  /* Draw: a section's top rule runs out from the left as the section arrives. */
+  .motion-ready [data-reveal="draw"]:not([data-in]) { transform: scaleX(0); }
+  [data-reveal="draw"] { transform-origin: left; }
+  [data-reveal="draw"][data-in] { transition: transform 1200ms var(--ease-glide); }
+
+  /* Grow: a bar fills to its value. */
+  .motion-ready [data-reveal="grow"]:not([data-in]) .grow-fill { transform: scaleX(0); }
+  .grow-fill { transform-origin: left; }
+  [data-reveal="grow"][data-in] .grow-fill { transition: transform 1400ms var(--ease-glide) 200ms; }
+
+  /* Run: a mini screen plays its run back, one log line after another, then reports the result. */
+  .motion-ready [data-reveal="run"]:not([data-in]) .run-line { opacity: 0; transform: translateX(-6px); }
+  .motion-ready [data-reveal="run"]:not([data-in]) .run-done { opacity: 0; }
+  [data-reveal="run"][data-in] .run-line { transition: opacity 360ms var(--ease-glide), transform 360ms var(--ease-glide); transition-delay: var(--d, 0ms); }
+  [data-reveal="run"][data-in] .run-done { transition: opacity 360ms var(--ease-glide); transition-delay: var(--d, 0ms); }
+
+  /* Hero planes: back lags most, the schematic less, the result card travels against the page. */
+  .scene-back { transform: translate3d(calc(var(--mx, 0) * -5px), calc(var(--p, 0) * 150px + var(--my, 0) * -5px), 0) scale(0.97); }
+  .scene-mid { transform: translate3d(calc(var(--mx, 0) * -10px), calc(var(--p, 0) * 70px + var(--my, 0) * -10px), 0); }
+  .scene-front { transform: translate3d(calc(var(--mx, 0) * -18px), calc(var(--p, 0) * -60px + var(--my, 0) * -18px), 0); }
+
+  .motion-ready [data-reveal="draw-path"]:not([data-in]) path { stroke-dashoffset: 1; }
+  [data-reveal="draw-path"] path { stroke-dasharray: 1; }
+  [data-reveal="draw-path"][data-in] path { transition: stroke-dashoffset 1200ms var(--ease-glide) 350ms; }
+}
+
+/* Hero pipe behind the file: teal up to where the file is (the file arrives when --p reaches 0.7). */
+.scene-carried { stroke-dasharray: 1; stroke-dashoffset: calc(1 - min(1, var(--run, 0) / 0.7)); }
+
+/* Hero lamps, driven by the hero's --p: a lamp lights once the item has passed its node. */
+.scene-lamp-on { opacity: clamp(0, calc((var(--run, 0) - var(--at)) * 30 + 1), 1); }
+.scene-lamp-run { opacity: clamp(0, calc(1 - max(var(--run, 0) - var(--at), var(--at) - var(--run, 0)) * 9), 1); }
+
+/* The flowline: the page as a pipe. Water fills it with --page-p; each section's lamp lights as it is reached. */
+.flowline-fill { transform-origin: top; transform: scaleY(var(--page-p, 0)); }
+.flowbar-fill { transform-origin: left; transform: scaleX(var(--page-p, 0)); }
+.flowline-lamp { opacity: clamp(0, calc((var(--page-p, 0) - var(--f, 0)) * 400 + 1), 1); transition: opacity 240ms var(--ease-glide); }
+.flowline-label { left: 24px; opacity: 0; transform: translateX(-4px); transition: opacity 180ms var(--ease-glide), transform 180ms var(--ease-glide); }
+.flowline-stop:hover .flowline-label,
+.flowline-stop:focus-visible .flowline-label { opacity: 1; transform: none; }
+/* With a wide enough margin, names sit left of the pipe (clear of the text) and the current one stays showing. */
+@media (min-width: 1440px) {
+  .flowline-label { left: auto; right: 24px; transform: translateX(4px); }
+  .flowline-stop[aria-current] .flowline-label { opacity: 1; transform: none; }
+}
+
+/* Getting-started steps: a pipe joins the numbers and fills as the reader works down them. */
+.steps-fill { transform-origin: top; transform: scaleY(var(--p, 0)); }
+.step-lamp { opacity: clamp(0, calc((var(--p, 0) - var(--at, 0)) * 25 + 1), 1); transition: opacity 200ms var(--ease-glide); }
+
+/* Press feedback for anything that acts like a button. */
+.press { transition: transform 140ms var(--ease-glide), background-color 160ms var(--ease-glide), border-color 160ms var(--ease-glide), color 160ms var(--ease-glide), box-shadow 160ms var(--ease-glide); }
+.press:active:not(:disabled) { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) {
+  .press-lift:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 14px -8px color-mix(in srgb, var(--color-pipe-deep) 70%, transparent); }
+  .press-lift:active:not(:disabled) { transform: translateY(0) scale(0.97); box-shadow: none; }
+}
+
+/* App: new rows arrive in a short stagger (first ten only); later data updates do not re-animate rows. */
+@media (prefers-reduced-motion: no-preference) {
+  .rows-in > tr { animation: page-in 260ms var(--ease-glide) both; }
+  .rows-in > tr:nth-child(2) { animation-delay: 25ms; }
+  .rows-in > tr:nth-child(3) { animation-delay: 50ms; }
+  .rows-in > tr:nth-child(4) { animation-delay: 75ms; }
+  .rows-in > tr:nth-child(5) { animation-delay: 100ms; }
+  .rows-in > tr:nth-child(6) { animation-delay: 125ms; }
+  .rows-in > tr:nth-child(7) { animation-delay: 150ms; }
+  .rows-in > tr:nth-child(8) { animation-delay: 175ms; }
+  .rows-in > tr:nth-child(9) { animation-delay: 200ms; }
+  .rows-in > tr:nth-child(n + 10) { animation-delay: 225ms; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -171,5 +288,11 @@ html {
   }
   html {
     scroll-behavior: auto;
+  }
+  /* A complete, still composition: the hero's item has arrived and every lamp is lit. */
+  .scene,
+  .scene [data-progress] {
+    --p: 1 !important;
+    --run: 1 !important;
   }
 }
