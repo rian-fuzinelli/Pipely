@@ -128,7 +128,7 @@ export function Playground() {
             type="button"
             onClick={restore}
             disabled={pristine}
-            className="inline-flex h-8 items-center gap-1.5 rounded-md border border-line-strong bg-paper px-3 text-sm text-ink hover:bg-chalk disabled:opacity-45"
+            className="press inline-flex h-8 items-center gap-1.5 rounded-md border border-line-strong bg-paper px-3 text-sm text-ink hover:bg-chalk disabled:opacity-45"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden />
             Restore
@@ -136,7 +136,7 @@ export function Playground() {
           <button
             type="button"
             onClick={() => void run()}
-            className="inline-flex h-8 items-center gap-1.5 rounded-md bg-pipe px-3 text-sm font-medium text-white hover:bg-pipe-deep"
+            className="press press-lift inline-flex h-8 items-center gap-1.5 rounded-md bg-pipe px-3 text-sm font-medium text-white hover:bg-pipe-deep"
           >
             <Play className="h-3.5 w-3.5" aria-hidden />
             Run
@@ -156,7 +156,7 @@ export function Playground() {
                 onClick={() => setPart(p.id)}
                 aria-pressed={part === p.id}
                 className={clsx(
-                  "relative flex w-40 items-center gap-2.5 rounded-[var(--radius-fitting)] border-[1.5px] bg-paper py-2.5 pl-4 pr-3 text-left transition-shadow",
+                  "press relative flex w-40 items-center gap-2.5 rounded-[var(--radius-fitting)] border-[1.5px] bg-paper py-2.5 pl-4 pr-3 text-left",
                   part === p.id ? "border-ink ring-4 ring-pipe/20" : "border-ink/60 hover:border-ink",
                   lamp(p.id) === "failed" && "border-signal ring-4 ring-signal/10",
                 )}

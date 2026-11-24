@@ -34,11 +34,21 @@ export function Start() {
         onChange={setWay}
         className="mb-6 w-fit rounded-lg border border-line bg-chalk p-1"
       />
-      <ol className="space-y-6">
-        {steps[way].map((step, i) => (
-          <li key={i} className="grid grid-cols-[2rem_1fr] gap-3">
-            <span aria-hidden className="flex h-7 w-7 items-center justify-center rounded-full border-[1.5px] border-ink bg-paper text-sm font-semibold tabular-nums text-ink">
+      {/* A pipe joins the steps and fills as the reader works down them (--p, "center" mode); each number lights
+          once the water reaches it. The steps change with the tab, so nothing here is a one-time reveal. */}
+      <ol className="relative space-y-6" data-progress="center">
+        <span aria-hidden className="absolute bottom-3 left-[13px] top-3 w-[3px] rounded-full bg-line" />
+        <span aria-hidden className="steps-fill absolute bottom-3 left-[13px] top-3 w-[3px] rounded-full bg-pipe" />
+        {steps[way].map((step, i, all) => (
+          <li key={i} className="relative grid grid-cols-[2rem_1fr] gap-3">
+            <span aria-hidden className="relative flex h-7 w-7 items-center justify-center rounded-full border-[1.5px] border-ink bg-paper text-sm font-semibold tabular-nums text-ink">
               {i + 1}
+              <span
+                className="step-lamp absolute -inset-[1.5px] flex items-center justify-center rounded-full bg-pipe text-white"
+                style={{ ["--at" as string]: i / all.length }}
+              >
+                {i + 1}
+              </span>
             </span>
             <div className="min-w-0 space-y-2">
               <p className="pt-0.5 text-[15px] text-ink">{step.text}</p>
@@ -49,7 +59,7 @@ export function Start() {
       </ol>
       <p className="mt-8 text-[15px] text-ink-soft">
         Want to see the engine first?{" "}
-        <a href="#playground" className="font-medium text-pipe underline underline-offset-4 hover:text-pipe-deep">
+        <a href="#playground" className="font-medium text-pipe underline decoration-pipe/40 underline-offset-4 transition-[text-decoration-color,color] duration-150 hover:text-pipe-deep hover:decoration-pipe-deep">
           Go back to the playground
         </a>
         .

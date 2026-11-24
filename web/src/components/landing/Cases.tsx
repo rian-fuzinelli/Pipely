@@ -44,19 +44,20 @@ const cases: Case[] = [
 export function Cases() {
   return (
     <div className="grid gap-x-6 gap-y-10 md:grid-cols-3">
-      {cases.map((c) => (
-        <article key={c.title}>
+      {cases.map((c, caseIndex) => (
+        // Each mini screen plays its run back when it arrives: log lines in order, then the result.
+        <article key={c.title} data-reveal="run">
           <div className="mb-4 overflow-hidden rounded-[var(--radius-fitting)] border border-line bg-paper">
             <div className="flex items-center justify-between gap-2 border-b border-line bg-chalk/60 px-3 py-1.5 text-xs">
               <span className="truncate font-medium text-ink">{c.screen}</span>
-              <span className="inline-flex items-center gap-1.5 text-ink-soft">
+              <span className="run-done inline-flex items-center gap-1.5 text-ink-soft" style={{ ["--d" as string]: `${caseIndex * 160 + c.lines.length * 230 + 120}ms` }}>
                 <span aria-hidden className="h-2 w-2 rounded-full bg-moss" />
                 Succeeded
               </span>
             </div>
             <ul className="space-y-1 px-3 py-3 font-mono text-xs">
-              {c.lines.map(([node, out]) => (
-                <li key={node} className="flex gap-3">
+              {c.lines.map(([node, out], i) => (
+                <li key={node} className="run-line flex gap-3" style={{ ["--d" as string]: `${caseIndex * 160 + i * 230}ms` }}>
                   <span className="w-20 shrink-0 text-pipe">{node}</span>
                   <span className="min-w-0 truncate text-ink">{out}</span>
                 </li>
