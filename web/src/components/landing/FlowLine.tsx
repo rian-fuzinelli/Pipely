@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { registerGsap } from "@/lib/cinema";
 
 /**
  * The page as a pipe (wide screens). Water fills the pipe as the reader scrolls (--page-p from the motion runtime),
@@ -16,20 +17,29 @@ export function FlowLine({ sections }: { sections: { id: string; label: string }
       const next: Record<string, number> = {};
       for (const { id } of sections) {
         const el = document.getElementById(id);
-        if (el && max > 0) next[id] = Math.min(1, Math.max(0, (el.offsetTop - window.innerHeight * 0.4) / max));
+        // Measure from the document, through any pin spacer, so held acts do not skew the fittings.
+        const box = (el?.closest(".pin-spacer") as HTMLElement | null) ?? el;
+        const top = box ? box.getBoundingClientRect().top + window.scrollY : 0;
+        if (el && max > 0) next[id] = Math.min(1, Math.max(0, (top - window.innerHeight * 0.4) / max));
       }
       setStops(next);
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(document.body);
-    return () => observer.disconnect();
+    // Pinned acts add scroll room when ScrollTrigger refreshes; the fittings must follow.
+    const { ScrollTrigger } = registerGsap();
+    ScrollTrigger.addEventListener("refresh", measure);
+    return () => {
+      observer.disconnect();
+      ScrollTrigger.removeEventListener("refresh", measure);
+    };
   }, [sections]);
 
   return (
     <nav
       aria-label="Page progress"
-      className="fixed bottom-10 top-24 z-30 hidden w-6 xl:block"
+      className="flowline-nav fixed bottom-10 top-24 z-30 hidden w-6 xl:block"
       style={{ left: "max(12px, calc(50vw - 36rem - 44px))" }}
     >
       <span aria-hidden className="absolute inset-y-0 left-1/2 w-[5px] -translate-x-1/2 rounded-full bg-line" />
