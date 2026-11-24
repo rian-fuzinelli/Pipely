@@ -2,18 +2,27 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import clsx from "clsx";
+import { RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { use, useState } from "react";
+import { use, useState, type ReactNode } from "react";
 import { JsonBlock } from "@/components/editor/ConfigPanel";
 import { Badge, Button, ErrorText, PageHeader } from "@/components/ui";
 import { api, errorText } from "@/lib/api";
 import { useCan } from "@/lib/auth";
-import { fmtDate, fmtDuration } from "@/lib/format";
+import { fmtAgo, fmtDate, fmtDuration } from "@/lib/format";
 import { useExecutionEvents } from "@/lib/signalr";
 import type { ExecutionDetail, ExecutionSummary, LogEntry } from "@/lib/types";
 
-const levelColor: Record<string, string> = { Information: "text-zinc-300", Warning: "text-amber-300", Error: "text-rose-300" };
+const levelColor: Record<string, string> = { Information: "text-ink", Warning: "text-brass", Error: "text-signal" };
+
+const lampColor: Record<string, string> = {
+  Running: "bg-water animate-lamp",
+  Succeeded: "bg-moss",
+  Failed: "bg-signal",
+  Cancelled: "bg-brass",
+  Skipped: "bg-line-strong",
+};
 
 export default function ExecutionPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -37,7 +46,7 @@ export default function ExecutionPage({ params }: { params: Promise<{ id: string
   const cancel = useMutation({ mutationFn: () => api.post(`/executions/${id}/cancel`) });
 
   if (detail.error) return <ErrorText>{errorText(detail.error)}</ErrorText>;
-  if (!detail.data) return <p className="text-sm text-zinc-500">Loading…</p>;
+  if (!detail.data) return <p className="text-sm text-ink-soft">Loading the run…</p>;
 
   const { execution: x, nodeRuns } = detail.data;
   const run = nodeRuns.find((r) => r.id === selected) ?? nodeRuns.at(-1);
@@ -49,68 +58,110 @@ export default function ExecutionPage({ params }: { params: Promise<{ id: string
       <PageHeader title="Execution">
         <Link href={`/flows/${x.flowId}`}><Button>Open flow</Button></Link>
         {canEdit && x.status === "Failed" && (
-          <Button variant="primary" onClick={() => retry.mutate()} disabled={retry.isPending}>Retry from failure</Button>
+          <Button variant="primary" onClick={() => retry.mutate()} disabled={retry.isPending}>
+            <RotateCcw className="h-4 w-4" aria-hidden />
+            Retry from failure
+          </Button>
         )}
         {canEdit && active && <Button variant="danger" onClick={() => cancel.mutate()}>Cancel</Button>}
       </PageHeader>
       <ErrorText>{[retry.error, cancel.error].filter(Boolean).map(errorText).join(" ")}</ErrorText>
 
-      <dl className="mb-6 grid grid-cols-2 gap-4 rounded-lg border border-zinc-800 p-4 text-sm md:grid-cols-5">
-        <div><dt className="text-xs text-zinc-500">Status</dt><dd data-testid="execution-status"><Badge status={x.status} /></dd></div>
-        <div><dt className="text-xs text-zinc-500">Trigger</dt><dd>{x.trigger}</dd></div>
-        <div><dt className="text-xs text-zinc-500">Queued</dt><dd>{fmtDate(x.queuedAt)}</dd></div>
-        <div><dt className="text-xs text-zinc-500">Duration</dt><dd>{fmtDuration(x.startedAt, x.finishedAt)}</dd></div>
-        <div>
-          <dt className="text-xs text-zinc-500">Retry of</dt>
-          <dd>{x.parentExecutionId ? <Link className="text-violet-300" href={`/executions/${x.parentExecutionId}`}>{x.parentExecutionId.slice(0, 8)}</Link> : "—"}</dd>
-        </div>
-        {x.error && <div className="col-span-full text-rose-300">{x.error}</div>}
+      <dl className="mb-8 grid grid-cols-2 gap-x-6 gap-y-4 rounded-[var(--radius-fitting)] border border-line bg-paper px-5 py-4 text-sm md:grid-cols-5">
+        <Fact label="Status"><span data-testid="execution-status"><Badge status={x.status} /></span></Fact>
+        <Fact label="Started by">{x.trigger}</Fact>
+        <Fact label="Queued"><span title={fmtDate(x.queuedAt)}>{fmtAgo(x.queuedAt)}</span></Fact>
+        <Fact label="Duration"><span className="tabular-nums">{fmtDuration(x.startedAt, x.finishedAt)}</span></Fact>
+        <Fact label="Retry of">
+          {x.parentExecutionId ? (
+            <Link className="font-mono text-[13px] text-pipe underline-offset-4 hover:underline" href={`/executions/${x.parentExecutionId}`}>
+              {x.parentExecutionId.slice(0, 8)}
+            </Link>
+          ) : (
+            "—"
+          )}
+        </Fact>
+        {x.error && <div className="col-span-full rounded-md bg-signal-wash px-3 py-2 text-[13px] text-signal">{x.error}</div>}
       </dl>
 
-      <div className="grid gap-6 lg:grid-cols-[18rem_1fr]">
-        <div className="space-y-1">
-          <p className="mb-2 text-xs font-semibold uppercase text-zinc-500">Nodes</p>
-          {nodeRuns.map((r) => (
-            <button
-              key={r.id}
-              onClick={() => setSelected(r.id === selected ? null : r.id)}
-              className={clsx("flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-sm hover:bg-zinc-900", r.id === run?.id && selected && "bg-zinc-900")}
-            >
-              <span className="truncate">{r.nodeId}{r.attempt > 1 && <span className="text-xs text-zinc-500"> #{r.attempt}</span>}</span>
-              <Badge status={r.status} />
-            </button>
-          ))}
-          {nodeRuns.length === 0 && <p className="text-sm text-zinc-500">No node has run yet.</p>}
-        </div>
+      <div className="grid gap-8 lg:grid-cols-[17rem_1fr]">
+        <section aria-labelledby="nodes-heading">
+          <h2 id="nodes-heading" className="mb-3 text-[15px] font-semibold text-ink">Nodes, in run order</h2>
+          {/* The run as a pipe: each node a lamp on the line, in the order it ran. */}
+          <ol className="relative">
+            {nodeRuns.length > 1 && <span aria-hidden className="absolute bottom-4 left-[15px] top-4 w-[3px] rounded-full bg-line" />}
+            {nodeRuns.map((r) => {
+              const current = r.id === run?.id && !!selected;
+              return (
+                <li key={r.id} className="relative">
+                  <button
+                    onClick={() => setSelected(r.id === selected ? null : r.id)}
+                    aria-pressed={current}
+                    className={clsx(
+                      "flex w-full items-center gap-3 rounded-md py-2 pl-2 pr-3 text-left text-sm transition-colors hover:bg-paper",
+                      current && "bg-paper ring-1 ring-line",
+                    )}
+                  >
+                    <span className="relative z-10 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 border-paper bg-paper">
+                      <span className={clsx("h-3 w-3 rounded-full", lampColor[r.status] ?? "bg-ink-faint")} />
+                    </span>
+                    <span className="min-w-0 flex-1 truncate font-medium text-ink">
+                      {r.nodeId}
+                      {r.attempt > 1 && <span className="ml-1 font-normal text-ink-faint">attempt {r.attempt}</span>}
+                    </span>
+                    <span className="text-[13px] text-ink-soft">{r.status}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+          {nodeRuns.length === 0 && <p className="text-sm text-ink-soft">No node has run yet.</p>}
+        </section>
 
-        <div className="min-w-0 space-y-4">
+        <div className="min-w-0 space-y-8">
           {run && (
-            <div className="space-y-2">
-              <p className="text-sm text-zinc-300">
-                <span className="font-medium">{run.nodeId}</span> — {run.status}, {fmtDuration(run.startedAt, run.finishedAt)}
-              </p>
-              {run.error && <p className="text-sm text-rose-300">{run.error}</p>}
+            <section className="space-y-3">
+              <h2 className="text-[15px] font-semibold text-ink">
+                {run.nodeId}
+                <span className="ml-2 text-[13px] font-normal text-ink-soft">
+                  {run.status}, {fmtDuration(run.startedAt, run.finishedAt)}
+                </span>
+              </h2>
+              {run.error && <p className="rounded-md bg-signal-wash px-3 py-2 text-[13px] text-signal">{run.error}</p>}
               <div className="grid gap-3 xl:grid-cols-2">
                 <JsonBlock title="Input" value={run.input} />
                 <JsonBlock title="Output" value={run.output} />
               </div>
-            </div>
+            </section>
           )}
-          <div>
-            <p className="mb-2 text-xs font-semibold uppercase text-zinc-500">Logs {selected && run ? `(${run.nodeId})` : ""}</p>
-            <div className="max-h-96 overflow-auto rounded-lg bg-zinc-900 p-3 font-mono text-xs">
+
+          <section>
+            <h2 className="mb-3 text-[15px] font-semibold text-ink">
+              Logs
+              {selected && run && <span className="ml-2 text-[13px] font-normal text-ink-soft">from {run.nodeId}</span>}
+            </h2>
+            <div className="max-h-96 overflow-auto rounded-[var(--radius-fitting)] border border-line bg-paper px-4 py-3 font-mono text-xs leading-relaxed">
               {visibleLogs.map((l) => (
-                <div key={l.id} className={levelColor[l.level] ?? "text-zinc-300"}>
-                  <span className="text-zinc-600">{new Date(l.timestamp).toLocaleTimeString()} </span>
-                  {l.nodeId && <span className="text-violet-300">[{l.nodeId}] </span>}
-                  {l.message}
+                <div key={l.id} className={clsx("flex gap-3", levelColor[l.level] ?? "text-ink")}>
+                  <span className="shrink-0 tabular-nums text-ink-faint">{new Date(l.timestamp).toLocaleTimeString()}</span>
+                  {l.nodeId && <span className="shrink-0 text-pipe">{l.nodeId}</span>}
+                  <span className="min-w-0 break-words">{l.message}</span>
                 </div>
               ))}
-              {visibleLogs.length === 0 && <span className="text-zinc-500">No logs.</span>}
+              {visibleLogs.length === 0 && <span className="font-sans text-[13px] text-ink-faint">No log lines.</span>}
             </div>
-          </div>
+          </section>
         </div>
       </div>
     </>
+  );
+}
+
+function Fact({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-xs text-ink-faint">{label}</dt>
+      <dd className="mt-0.5 truncate text-ink">{children}</dd>
+    </div>
   );
 }
