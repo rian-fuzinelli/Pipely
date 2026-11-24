@@ -6,11 +6,15 @@ export function fmtDuration(start: string | null, end: string | null) {
   return ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(1)} s`;
 }
 
-export const statusColor: Record<string, string> = {
-  Queued: "bg-zinc-500/20 text-zinc-300",
-  Running: "bg-sky-500/20 text-sky-300",
-  Succeeded: "bg-emerald-500/20 text-emerald-300",
-  Failed: "bg-rose-500/20 text-rose-300",
-  Cancelled: "bg-amber-500/20 text-amber-300",
-  Skipped: "bg-zinc-500/20 text-zinc-400",
-};
+const relative = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+
+/** "3 minutes ago"; the exact timestamp goes in a title attribute next to it. */
+export function fmtAgo(iso: string | null | undefined) {
+  if (!iso) return "—";
+  const seconds = Math.round((new Date(iso).getTime() - Date.now()) / 1000);
+  const abs = Math.abs(seconds);
+  if (abs < 60) return relative.format(seconds, "second");
+  if (abs < 3600) return relative.format(Math.round(seconds / 60), "minute");
+  if (abs < 86400) return relative.format(Math.round(seconds / 3600), "hour");
+  return relative.format(Math.round(seconds / 86400), "day");
+}

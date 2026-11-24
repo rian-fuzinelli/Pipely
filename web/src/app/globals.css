@@ -1,20 +1,142 @@
 @import "tailwindcss";
 
+/*
+ * Pipely design tokens. The canvas is a piping schematic: chalk paper, ink lines, teal pipes, brass trigger
+ * fittings. Every accent has one meaning:
+ *   pipe  - main actions and connections      brass  - triggers
+ *   water - running / live                     moss   - succeeded
+ *   signal- errors and destructive actions
+ */
+@theme {
+  --color-chalk: #f2f4f1;
+  --color-paper: #ffffff;
+  --color-ink: #1d2a2f;
+  --color-ink-soft: #4d5b60;
+  --color-ink-faint: #7f8b8e;
+  --color-line: #d6dcd8;
+  --color-line-strong: #b9c2bd;
+  --color-pipe: #2b6e72;
+  --color-pipe-deep: #1f5457;
+  --color-pipe-wash: #e3eeed;
+  --color-brass: #b9822b;
+  --color-brass-wash: #f6ecd9;
+  --color-water: #2f8fc4;
+  --color-water-wash: #e1eff7;
+  --color-moss: #3f7f45;
+  --color-moss-wash: #e4efe3;
+  --color-signal: #b8432f;
+  --color-signal-wash: #f7e4df;
+
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-condensed: "IBM Plex Sans Condensed", "IBM Plex Sans", ui-sans-serif, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Code", monospace;
+
+  --radius-fitting: 10px;
+  --radius-control: 6px;
+
+  --animate-lamp: lamp 1.4s ease-in-out infinite;
+  --animate-panel: panel-in 180ms ease-out;
+  --animate-toast: toast-in 220ms ease-out;
+
+  @keyframes lamp {
+    0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-water) 45%, transparent); }
+    50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--color-water) 0%, transparent); }
+  }
+  @keyframes panel-in {
+    from { opacity: 0; transform: translateX(12px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes toast-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 body {
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--color-chalk);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "ss02";
 }
 
-/* React Flow theme overrides */
+:focus-visible {
+  outline: 2px solid var(--color-pipe);
+  outline-offset: 2px;
+}
+
+/* ---- Canvas: drafting paper, pipes and fittings ---- */
+
 .react-flow__attribution {
   display: none;
 }
+
 .react-flow__handle {
-  width: 10px;
-  height: 10px;
-  background: #a78bfa;
-  border: 2px solid #18181b;
+  width: 12px;
+  height: 12px;
+  background: var(--color-paper);
+  border: 3px solid var(--color-pipe);
+}
+
+.react-flow__handle.connectingto,
+.react-flow__handle:hover {
+  background: var(--color-pipe);
+}
+
+.react-flow__edge-path {
+  stroke: var(--color-line-strong);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.react-flow__edge.selected .react-flow__edge-path {
+  stroke: var(--color-pipe);
+}
+
+/* Items flowing through a pipe while the run is live: the one moving thing on the canvas. */
+.pipe-flow .react-flow__edge-path {
+  stroke: var(--color-water);
+  stroke-dasharray: 2 10;
+  animation: pipe-flow 0.6s linear infinite;
+}
+
+.pipe-done .react-flow__edge-path {
+  stroke: var(--color-pipe);
+}
+
+@keyframes pipe-flow {
+  to { stroke-dashoffset: -12; }
+}
+
+.react-flow__controls {
+  box-shadow: none;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-control);
+  overflow: hidden;
+}
+
+.react-flow__controls-button {
+  background: var(--color-paper);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.react-flow__minimap {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-control);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .pipe-flow .react-flow__edge-path {
+    stroke-dasharray: none;
+  }
 }
