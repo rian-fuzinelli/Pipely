@@ -1,6 +1,4 @@
-
 # Pipely
-
 
 Pipely is a self-hosted automation tool for repetitive work: watching folders, renaming and moving files,
 polling APIs, sending notifications, running scripts and handling CSV files. You draw a flow on a visual canvas,
