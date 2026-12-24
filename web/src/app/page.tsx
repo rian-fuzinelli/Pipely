@@ -16,6 +16,7 @@ import { Logo } from "@/components/Logo";
 import { useMe } from "@/lib/auth";
 import { prefersReducedMotion, registerGsap, startCinema } from "@/lib/cinema";
 import { startMotion } from "@/lib/motion";
+import { siteOnly } from "@/lib/site";
 
 /**
  * Runs while the HTML is parsed, before the hero paints, so the entrance starts from its hidden state instead of
@@ -109,12 +110,14 @@ export default function Home() {
               </a>
             ))}
           </nav>
-          <Link
-            href={appLink.href}
-            className="press press-lift ml-auto inline-flex h-8 items-center rounded-md bg-pipe px-3 text-sm font-medium text-white hover:bg-pipe-deep"
-          >
-            {appLink.label}
-          </Link>
+          {!siteOnly && (
+            <Link
+              href={appLink.href}
+              className="press press-lift ml-auto inline-flex h-8 items-center rounded-md bg-pipe px-3 text-sm font-medium text-white hover:bg-pipe-deep"
+            >
+              {appLink.label}
+            </Link>
+          )}
         </div>
         <FlowBar />
       </header>
@@ -141,12 +144,14 @@ export default function Home() {
                 APIs, move files, write CSVs, run scripts and send notifications. Then watch every run, node by node.
               </p>
               <div data-reveal="rise" className="mt-8 flex flex-wrap items-center gap-3" style={{ ["--d" as string]: "480ms" }}>
-                <Link
-                  href={appLink.href}
-                  className="press press-lift inline-flex h-11 items-center rounded-md bg-pipe px-5 text-[15px] font-medium text-white hover:bg-pipe-deep"
-                >
-                  {me ? "Open your flows" : "Sign in to Pipely"}
-                </Link>
+                {!siteOnly && (
+                  <Link
+                    href={appLink.href}
+                    className="press press-lift inline-flex h-11 items-center rounded-md bg-pipe px-5 text-[15px] font-medium text-white hover:bg-pipe-deep"
+                  >
+                    {me ? "Open your flows" : "Sign in to Pipely"}
+                  </Link>
+                )}
                 <a
                   href="#playground"
                   className="press inline-flex h-11 items-center rounded-md border-[1.5px] border-ink bg-paper px-5 text-[15px] font-medium text-ink hover:bg-chalk"
