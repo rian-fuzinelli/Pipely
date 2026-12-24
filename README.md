@@ -1,5 +1,10 @@
 # Pipely
 
+[![CI](https://github.com/rian-fuzinelli/pipely/actions/workflows/ci.yml/badge.svg)](https://github.com/rian-fuzinelli/pipely/actions/workflows/ci.yml)
+
+**[See the home page and try the playground](https://rian-fuzinelli.github.io/pipely/)**, which runs in your browser. The full app is self-hosted: see [Quick start](#quick-start).
+
+![Pipely's home page: a flow that files a new report and tells the team on Discord](docs/screenshots/home.png)
 
 Pipely is a self-hosted automation tool for repetitive work: watching folders, renaming and moving files,
 polling APIs, sending notifications, running scripts and handling CSV files. You draw a flow on a visual canvas,
@@ -12,11 +17,16 @@ and Pipely runs it on a trigger, with live progress, full execution history, log
 - **Teams:** Admin, Editor and Viewer roles; encrypted credentials.
 - **Plugins:** add node types as .NET class libraries (see [docs/plugins.md](docs/plugins.md)).
 
+| Playground | Interface pieces |
+|---|---|
+| ![The playground running Items, Set and If, with items routed to two outlets](docs/screenshots/playground.png) | ![A node with its states, the lamp legend, an expression field and a run timeline](docs/screenshots/interface.png) |
+
 ## Quick start
 
 You need Docker with Docker Compose.
 
 ```bash
+git clone https://github.com/rian-fuzinelli/pipely.git && cd pipely
 cp .env.example .env        # then set RABBITMQ_PASSWORD to a strong value
 docker compose up -d --build
 ```
@@ -204,3 +214,7 @@ The requirement is that a manual run starts in under 2 s at p95. Measured with `
 |---|---|---|---|
 | Unconstrained | 14 ms | 19 ms | 20 ms |
 | API, Worker and RabbitMQ capped at 1 CPU and 512 MB each | 15 ms | 23 ms | 81 ms |
+
+## License
+
+[MIT](LICENSE)
