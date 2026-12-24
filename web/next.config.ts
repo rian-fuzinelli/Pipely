@@ -4,7 +4,10 @@ import type { NextConfig } from "next";
 // so the API's SameSite=Strict auth cookie works without CORS.
 const apiUrl = process.env.PIPELY_API_URL ?? "http://localhost:5160";
 
-const nextConfig: NextConfig = {
+// The home page alone, as static files under /pipely for GitHub Pages (see the "site" job in CI).
+const siteConfig: NextConfig = { output: "export", basePath: "/pipely" };
+
+const appConfig: NextConfig = {
   output: "standalone",
   // Compression buffers the proxied SignalR event stream (SSE).
   compress: false,
@@ -18,4 +21,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default process.env.NEXT_PUBLIC_PIPELY_SITE === "1" ? siteConfig : appConfig;

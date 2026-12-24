@@ -12,9 +12,9 @@ jobs:
   dotnet:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
 
@@ -44,9 +44,9 @@ jobs:
       run:
         working-directory: web
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -58,6 +58,61 @@ jobs:
       - run: npm test
       - run: npm run build
 
+  # Static copy of the home page for GitHub Pages. The app itself needs the API, so only the landing is published.
+  site:
+    # Pinned for Playwright, like e2e.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      NEXT_PUBLIC_PIPELY_SITE: "1"
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - run: npm ci
+
+      - name: Build the landing page only
+        run: |
+          rm -r "src/app/(app)" src/app/login
+          npm run build
+
+      - run: npx playwright install --with-deps chromium
+
+      - name: Test the static site under /pipely
+        run: |
+          mkdir -p "$RUNNER_TEMP/www" && cp -r out "$RUNNER_TEMP/www/pipely"
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory "$RUNNER_TEMP/www" > /dev/null 2>&1 &
+          timeout 30 bash -c 'until curl -sf http://127.0.0.1:4173/pipely/ > /dev/null; do sleep 0.5; done'
+          PIPELY_BASE_URL=http://127.0.0.1:4173/pipely/ npx playwright test landing
+
+      - uses: actions/upload-pages-artifact@v5
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: web/out
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: [dotnet, web, site]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
+
   e2e:
     # Pinned: the Playwright version in web/ does not support Chromium on ubuntu-latest (26.04) yet.
     runs-on: ubuntu-24.04
@@ -67,9 +122,9 @@ jobs:
       COMPOSE_PROJECT_NAME: pipely-e2e
       PIPELY_BASE_URL: http://localhost:3000
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -115,7 +170,7 @@ jobs:
         if: failure()
         run: docker compose -f docker-compose.yml -f docker-compose.e2e.yml logs --no-color --tail 300
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-results

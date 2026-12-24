@@ -5,7 +5,7 @@ const tab = (page: Page, name: string) => page.getByRole("tablist", { name: "Pla
 const editor = (page: Page) => page.locator("#playground textarea");
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/");
+  await page.goto("./");
 });
 
 test("the hero says what Pipely is and links to the playground", async ({ page }) => {
