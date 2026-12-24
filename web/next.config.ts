@@ -5,7 +5,7 @@ import type { NextConfig } from "next";
 const apiUrl = process.env.PIPELY_API_URL ?? "http://localhost:5160";
 
 // The home page alone, as static files under /pipely for GitHub Pages (see the "site" job in CI).
-const siteConfig: NextConfig = { output: "export", basePath: "/pipely" };
+const siteConfig: NextConfig = { output: "export", basePath: "/pipely", trailingSlash: true };
 
 const appConfig: NextConfig = {
   output: "standalone",
