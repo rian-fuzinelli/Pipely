@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { api, ApiError } from "./api";
+import { siteOnly } from "./site";
 import type { CurrentUser, Role } from "./types";
 
 export function useMe() {
@@ -16,6 +17,7 @@ export function useMe() {
       }
     },
     staleTime: 60_000,
+    enabled: !siteOnly,
   });
 }
 

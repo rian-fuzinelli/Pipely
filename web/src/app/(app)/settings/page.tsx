@@ -37,7 +37,7 @@ export default function SettingsPage() {
       <form onSubmit={onSubmit} className="max-w-md space-y-3 rounded-[var(--radius-fitting)] border border-line bg-paper p-5">
         <label className="block">
           <Label hint="1–3650">History retention (days)</Label>
-          <Input type="number" min={1} max={3650} required value={value} onChange={(e) => { setDays(e.target.value); setSaved(false); }} />
+          <Input type="number" min={1} max={3650} required disabled={!settings.data} value={value} onChange={(e) => { setDays(e.target.value); setSaved(false); }} />
         </label>
         <p className="text-[13px] text-ink-soft">Finished executions older than this are purged daily, with their node runs and logs.</p>
         <ErrorText>{[settings.error, save.error].filter(Boolean).map(errorText).join(" ")}</ErrorText>

@@ -84,7 +84,10 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           </button>
         </div>
       </aside>
-      <main className={clsx("min-w-0 flex-1", !isEditor && "mx-auto w-full max-w-6xl px-4 py-6 md:px-8 md:py-8")}>{children}</main>
+      {/* Each page enters with a short rise (keyed by path), so navigating reads as arriving somewhere new. */}
+      <main key={pathname} className={clsx("min-w-0 flex-1 animate-page", !isEditor && "mx-auto w-full max-w-6xl px-4 py-6 md:px-8 md:py-8")}>
+        {children}
+      </main>
     </div>
   );
 }
