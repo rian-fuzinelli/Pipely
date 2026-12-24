@@ -7,7 +7,7 @@ type Way = "docker" | "source";
 
 const steps: Record<Way, { text: string; code: string; file: string }[]> = {
   docker: [
-    { text: "Get the code and create your settings file.", file: "terminal", code: "git clone <your-pipely-repo> pipely && cd pipely\ncp .env.example .env" },
+    { text: "Get the code and create your settings file.", file: "terminal", code: "git clone https://github.com/rian-fuzinelli/pipely.git && cd pipely\ncp .env.example .env" },
     { text: "Set a RabbitMQ password in .env. Compose refuses to start without one.", file: ".env", code: "RABBITMQ_PASSWORD=<a long random value>" },
     { text: "Start the UI, the API, the Worker and RabbitMQ.", file: "terminal", code: "docker compose up -d --build" },
     { text: "Open http://localhost:3000 and create the Admin account. For HTTPS, add the proxy profile (see the README).", file: "terminal", code: "docker compose ps   # every service shows healthy" },
