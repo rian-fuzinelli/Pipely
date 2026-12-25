@@ -82,6 +82,24 @@ public sealed class WebhookTriggerTests(RabbitMqFixture rabbit) : IClassFixture<
         Assert.Equal(HttpStatusCode.MethodNotAllowed, get.StatusCode);
     }
 
+    [Fact]
+    public async Task BodyOver10Mb_WithoutContentLength_Is413()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        using var editor = await _stack.Api.UserAsync(Role.Editor);
+        var flowId = await CreateWebhookFlowAsync(editor, new { path = "big" });
+        using var request = new HttpRequestMessage(HttpMethod.Post, $"/hooks/{flowId}/big")
+        {
+            Content = new StreamContent(new MemoryStream(new byte[(10 * 1024 * 1024) + 1])),
+        };
+        request.Content.Headers.ContentLength = null;
+        request.Headers.TransferEncodingChunked = true;
+
+        var response = await _stack.Api.CreateClient().SendAsync(request, ct);
+
+        Assert.Equal(HttpStatusCode.RequestEntityTooLarge, response.StatusCode);
+    }
+
     public ValueTask DisposeAsync() => _stack.DisposeAsync();
 }
 

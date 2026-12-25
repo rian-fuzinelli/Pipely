@@ -56,7 +56,7 @@ public static class WebhookTriggerEndpoints
             return Results.Problem(statusCode: StatusCodes.Status401Unauthorized, title: "Unauthorized.");
         }
 
-        if (request.ContentLength > MaxBodyBytes)
+        if (await ReadBodyAsync(request, ct) is not { TooLarge: false } body)
         {
             return Results.Problem(statusCode: StatusCodes.Status413PayloadTooLarge, title: "Body is larger than 10 MB.");
         }
@@ -68,28 +68,52 @@ public static class WebhookTriggerEndpoints
             ["headers"] = new JsonObject(request.Headers
                 .Where(h => !HiddenHeaders.Contains(h.Key))
                 .Select(h => KeyValuePair.Create(h.Key.ToLowerInvariant(), (JsonNode?)JsonValue.Create(h.Value.ToString())))),
-            ["body"] = await ReadBodyAsync(request, ct),
+            ["body"] = body.Value,
         };
 
         var result = await starter.StartAsync(trigger.FlowId, trigger.FlowVersionId, TriggerKind.Webhook, [item], cancellationToken: ct);
         return ExecutionEndpoints.ToResult(result);
     }
 
-    private static async Task<JsonNode?> ReadBodyAsync(HttpRequest request, CancellationToken ct)
+    /// <summary>Stops at the limit while reading: a chunked request declares no length to check up front.</summary>
+    private static async Task<(bool TooLarge, JsonNode? Value)> ReadBodyAsync(HttpRequest request, CancellationToken ct)
     {
-        if (request.ContentLength is 0 || HttpMethods.IsGet(request.Method))
+        if (request.ContentLength > MaxBodyBytes)
         {
-            return null;
+            return (true, null);
         }
 
-        using var reader = new StreamReader(request.Body, Encoding.UTF8);
-        var text = await reader.ReadToEndAsync(ct);
+        if (request.ContentLength is 0 || HttpMethods.IsGet(request.Method))
+        {
+            return (false, null);
+        }
+
+        using var content = new MemoryStream();
+        var buffer = new byte[16 * 1024];
+        int read;
+        while ((read = await request.Body.ReadAsync(buffer, ct)) > 0)
+        {
+            if (content.Length + read > MaxBodyBytes)
+            {
+                return (true, null);
+            }
+
+            content.Write(buffer, 0, read);
+        }
+
+        content.Position = 0;
+        using var reader = new StreamReader(content, Encoding.UTF8);
+        return (false, Parse(await reader.ReadToEndAsync(ct), request.ContentType));
+    }
+
+    private static JsonNode? Parse(string text, string? contentType)
+    {
         if (text.Length == 0)
         {
             return null;
         }
 
-        if (request.ContentType?.Contains("json", StringComparison.OrdinalIgnoreCase) == true)
+        if (contentType?.Contains("json", StringComparison.OrdinalIgnoreCase) == true)
         {
             try
             {
