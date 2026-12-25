@@ -10,6 +10,7 @@ x-pipely-env: &pipely-env
 
 services:
   api:
+    restart: unless-stopped
     build:
       context: .
       dockerfile: src/Pipely.Api/Dockerfile
@@ -36,6 +37,7 @@ services:
         condition: service_healthy
 
   worker:
+    restart: unless-stopped
     build:
       context: .
       dockerfile: src/Pipely.Worker/Dockerfile
@@ -65,6 +67,7 @@ services:
         condition: service_healthy
 
   web:
+    restart: unless-stopped
     build:
       context: web
       args:
@@ -83,6 +86,7 @@ services:
         condition: service_healthy
 
   rabbitmq:
+    restart: unless-stopped
     image: rabbitmq:4-management
     ports:
       - "127.0.0.1:5672:5672"
@@ -101,6 +105,7 @@ services:
   # HTTPS with an automatic certificate: `docker compose --profile proxy up -d`. Needs PIPELY_DOMAIN pointing at
   # this host and ports 80/443 open. Also set PIPELY_TRUST_PROXY=true and PIPELY_WEB_BIND=127.0.0.1.
   caddy:
+    restart: unless-stopped
     image: caddy:2.10-alpine
     profiles: [proxy]
     ports:
