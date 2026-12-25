@@ -66,6 +66,32 @@ fall back to a full rescan every 60 s, which you can shorten with `Triggers__Fol
 Expressions read from earlier nodes: `{{ $json.status }}` is the current item, `{{ $node['http1'].json.body.id }}`
 is another node's output, and `{{ $now }}` and `{{ $execution.id }}` are also available.
 
+## How a flow runs
+
+```mermaid
+flowchart LR
+    T[Button, schedule, folder or webhook] --> S[(SQLite)]
+    T --> Q[[RabbitMQ]]
+    Q --> W[Worker]
+    W --> S
+    W -- progress --> A[API] -- SignalR --> U[Browser]
+```
+
+1. **Represented** as a graph in JSON: nodes with a type and parameters, and edges between their ports. The editor changes a
+   draft; publishing creates a numbered version that never changes, and an execution always points to one version.
+2. **Validated** when it is published: exactly one trigger, no cycles, known node types, parameters that match each node's
+   JSON Schema, and valid schedules. Errors are shown on the node that caused them.
+3. **Executed** by the Worker, which walks the graph in topological order. The execution is saved first and then queued, and
+   the message is only confirmed when the run ends. Up to `Worker__MaxConcurrency` executions run at the same time.
+4. **Monitored** through the input, output, logs and attempts of each node, saved as they happen and sent to the browser.
+
+**When something fails:** a node is retried as configured, with exponential backoff. If the Worker stops, the execution is
+delivered again and continues after the last node that finished. The node that was interrupted runs again, so an action such
+as an HTTP POST can happen twice. If the queue is down, the run is marked as failed right away.
+
+**One Worker only:** the API and the Worker share a SQLite file, so there is no database server to operate, but both must be
+on the same host. At startup the Worker queues unfinished executions again, so a second one would repeat work in progress.
+
 ## Reference flows
 
 These three flows define "MVP done". Each is built through the UI and run end to end by the Playwright suite
