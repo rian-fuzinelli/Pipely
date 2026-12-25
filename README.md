@@ -1,8 +1,8 @@
 # Pipely
 
-[![CI](https://github.com/rian-fuzinelli/pipely/actions/workflows/ci.yml/badge.svg)](https://github.com/rian-fuzinelli/pipely/actions/workflows/ci.yml)
+[![CI](https://github.com/rianfuzinelli/pipely/actions/workflows/ci.yml/badge.svg)](https://github.com/rianfuzinelli/pipely/actions/workflows/ci.yml)
 
-**[See the home page and try the playground](https://rian-fuzinelli.github.io/Pipely/)**, which runs in your browser. The full app is self-hosted: see [Quick start](#quick-start).
+**[See the home page and try the playground](https://rianfuzinelli.github.io/Pipely/)**, which runs in your browser. The full app is self-hosted: see [Quick start](#quick-start).
 
 ![Pipely's home page: a flow that files a new report and tells the team on Discord](docs/screenshots/home.png)
 
@@ -26,7 +26,7 @@ and Pipely runs it on a trigger, with live progress, full execution history, log
 You need Docker with Docker Compose.
 
 ```bash
-git clone https://github.com/rian-fuzinelli/pipely.git && cd pipely
+git clone https://github.com/rianfuzinelli/pipely.git && cd pipely
 cp .env.example .env        # then set RABBITMQ_PASSWORD to a strong value
 docker compose up -d --build
 ```
