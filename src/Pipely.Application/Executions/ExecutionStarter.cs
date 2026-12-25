@@ -45,10 +45,12 @@ public sealed class ExecutionStarter(IPipelyDbContext db, IExecutionDispatcher d
 
         try
         {
-            await dispatcher.EnqueueAsync(new ExecutionRequested(execution.Id), cancellationToken);
+            // The execution is already saved: a caller that disconnects now must not leave it Queued with no message,
+            // which would also block every later run of a flow whose overlap policy is "skip".
+            await dispatcher.EnqueueAsync(new ExecutionRequested(execution.Id), CancellationToken.None);
             return new StartResult(StartOutcome.Queued, execution);
         }
-        catch (Exception ex) when (ex is not OperationCanceledException)
+        catch (Exception)
         {
             execution.Fail("The execution queue is unavailable.", clock.GetUtcNow());
             await db.SaveChangesAsync(CancellationToken.None);
