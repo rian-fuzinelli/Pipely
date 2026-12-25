@@ -33,11 +33,16 @@ public sealed class RabbitMqConnection(IOptions<RabbitMqOptions> options) : IAsy
     private readonly SemaphoreSlim _gate = new(1, 1);
     private IConnection? _connection;
 
-    public async Task<IChannel> CreateChannelAsync(bool publisherConfirms = false, CancellationToken ct = default)
+    /// <param name="publisherConfirms">Publishes complete only once the broker has the message.</param>
+    /// <param name="consumerConcurrency">
+    /// Deliveries handled at the same time. The client's default is 1, whatever the prefetch count is.
+    /// </param>
+    /// <param name="ct">Cancels opening the channel.</param>
+    public async Task<IChannel> CreateChannelAsync(bool publisherConfirms = false, ushort consumerConcurrency = 1, CancellationToken ct = default)
     {
         var connection = await GetConnectionAsync(ct);
         return await connection.CreateChannelAsync(
-            new CreateChannelOptions(publisherConfirms, publisherConfirms), ct);
+            new CreateChannelOptions(publisherConfirms, publisherConfirms, consumerDispatchConcurrency: consumerConcurrency), ct);
     }
 
     /// <summary>Consumes an exchange through a private, auto-deleted queue (every subscriber gets every message).</summary>

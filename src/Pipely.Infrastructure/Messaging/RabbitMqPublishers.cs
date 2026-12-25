@@ -21,7 +21,7 @@ internal sealed class ChannelPublisher(RabbitMqConnection connection, bool confi
         {
             if (_channel is not { IsOpen: true })
             {
-                _channel = await connection.CreateChannelAsync(confirms, ct);
+                _channel = await connection.CreateChannelAsync(confirms, ct: ct);
             }
 
             // With publisher confirms enabled this completes only once the broker has the message.

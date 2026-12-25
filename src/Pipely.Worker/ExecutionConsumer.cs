@@ -16,7 +16,7 @@ public sealed class WorkerOptions
 {
     public const string Section = "Worker";
 
-    /// <summary>Executions run in parallel by this worker (RabbitMQ prefetch).</summary>
+    /// <summary>Executions run in parallel by this worker (RabbitMQ prefetch and dispatch concurrency).</summary>
     public ushort MaxConcurrency { get; set; } = 4;
 }
 
@@ -38,7 +38,7 @@ public sealed partial class ExecutionConsumer(
         await RecoverOrphansAsync(stoppingToken);
 
         await using var control = await rabbit.SubscribeAsync<CancelExecution>(Topology.ControlExchange, OnCancelAsync, stoppingToken);
-        await using var channel = await rabbit.CreateChannelAsync(ct: stoppingToken);
+        await using var channel = await rabbit.CreateChannelAsync(consumerConcurrency: options.Value.MaxConcurrency, ct: stoppingToken);
         await channel.BasicQosAsync(0, options.Value.MaxConcurrency, global: false, stoppingToken);
 
         var consumer = new AsyncEventingBasicConsumer(channel);
@@ -62,8 +62,7 @@ public sealed partial class ExecutionConsumer(
 
     private async Task OnDeliveryAsync(IChannel channel, BasicDeliverEventArgs delivery)
     {
-        var message = JsonSerializer.Deserialize<ExecutionRequested>(delivery.Body.Span, JsonSerializerOptions.Web);
-        if (message is null)
+        if (ReadMessage(delivery) is not { } message)
         {
             await channel.BasicAckAsync(delivery.DeliveryTag, multiple: false);
             return;
@@ -91,6 +90,23 @@ public sealed partial class ExecutionConsumer(
         {
             _running.TryRemove(message.ExecutionId, out _);
             await channel.BasicAckAsync(delivery.DeliveryTag, multiple: false);
+        }
+    }
+
+    /// <summary>
+    /// Null for a body that is not a valid message. It can never succeed, so the caller acks it: left unacked it would
+    /// hold a prefetch slot forever, and enough of them would stop the worker.
+    /// </summary>
+    private ExecutionRequested? ReadMessage(BasicDeliverEventArgs delivery)
+    {
+        try
+        {
+            return JsonSerializer.Deserialize<ExecutionRequested>(delivery.Body.Span, JsonSerializerOptions.Web);
+        }
+        catch (JsonException ex)
+        {
+            LogMalformed(ex);
+            return null;
         }
     }
 
@@ -148,6 +164,9 @@ public sealed partial class ExecutionConsumer(
             LogMarkFailedFailed(ex, executionId);
         }
     }
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Dropped a malformed message from the executions queue")]
+    private partial void LogMalformed(Exception ex);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Execution {ExecutionId} crashed the runner")]
     private partial void LogRunCrashed(Exception ex, Guid executionId);
