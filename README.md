@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/rian-fuzinelli/pipely/actions/workflows/ci.yml/badge.svg)](https://github.com/rian-fuzinelli/pipely/actions/workflows/ci.yml)
 
-**[See the home page and try the playground](https://rian-fuzinelli.github.io/pipely/)**, which runs in your browser. The full app is self-hosted: see [Quick start](#quick-start).
+**[See the home page and try the playground](https://rian-fuzinelli.github.io/Pipely/)**, which runs in your browser. The full app is self-hosted: see [Quick start](#quick-start).
 
 ![Pipely's home page: a flow that files a new report and tells the team on Discord](docs/screenshots/home.png)
 

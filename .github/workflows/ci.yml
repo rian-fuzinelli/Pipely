@@ -65,6 +65,7 @@ jobs:
     timeout-minutes: 15
     env:
       NEXT_PUBLIC_PIPELY_SITE: "1"
+      PIPELY_SITE_NAME: ${{ github.event.repository.name }}
     defaults:
       run:
         working-directory: web
@@ -86,12 +87,12 @@ jobs:
 
       - run: npx playwright install --with-deps chromium
 
-      - name: Test the static site under /pipely
+      - name: Test the static site under its Pages path
         run: |
-          mkdir -p "$RUNNER_TEMP/www" && cp -r out "$RUNNER_TEMP/www/pipely"
+          mkdir -p "$RUNNER_TEMP/www" && cp -r out "$RUNNER_TEMP/www/$PIPELY_SITE_NAME"
           python3 -m http.server 4173 --bind 127.0.0.1 --directory "$RUNNER_TEMP/www" > /dev/null 2>&1 &
-          timeout 30 bash -c 'until curl -sf http://127.0.0.1:4173/pipely/ > /dev/null; do sleep 0.5; done'
-          PIPELY_BASE_URL=http://127.0.0.1:4173/pipely/ npx playwright test landing
+          timeout 30 bash -c 'until curl -sf "http://127.0.0.1:4173/$PIPELY_SITE_NAME/" > /dev/null; do sleep 0.5; done'
+          PIPELY_BASE_URL="http://127.0.0.1:4173/$PIPELY_SITE_NAME/" npx playwright test landing
 
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main'

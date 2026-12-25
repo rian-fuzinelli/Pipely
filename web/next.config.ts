@@ -4,8 +4,9 @@ import type { NextConfig } from "next";
 // so the API's SameSite=Strict auth cookie works without CORS.
 const apiUrl = process.env.PIPELY_API_URL ?? "http://localhost:5160";
 
-// The home page alone, as static files under /pipely for GitHub Pages (see the "site" job in CI).
-const siteConfig: NextConfig = { output: "export", basePath: "/pipely", trailingSlash: true };
+// The home page alone, as static files for GitHub Pages (see the "site" job in CI). Pages serves it under the
+// repository name, case included, so CI passes that name in.
+const siteConfig: NextConfig = { output: "export", basePath: `/${process.env.PIPELY_SITE_NAME ?? "Pipely"}`, trailingSlash: true };
 
 const appConfig: NextConfig = {
   output: "standalone",
